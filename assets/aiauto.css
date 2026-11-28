@@ -192,7 +192,7 @@ html.js .ai .ai-agent.is-in .ai-msg,html.js .ai .ai-agent.is-in .ai-trace li{opa
 .ai .ai-acc__btn>i{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;background:#fff;color:var(--tink)}
 .ai .ai-acc__name{font-family:var(--f-head);font-size:1.12rem;font-weight:700;line-height:1.2;letter-spacing:-.015em}
 .ai .ai-acc__body{padding:0 22px 24px}
-.ai .ai-acc__art{overflow:hidden;height:clamp(110px,12vw,138px);margin-bottom:18px;border-radius:18px;--il-bg:rgba(255,255,255,.72);background:var(--il-bg)}
+.ai .ai-acc__art{overflow:hidden;height:clamp(160px,42vw,220px);margin-bottom:18px;border-radius:18px;--il-bg:transparent;box-shadow:0 0 0 1px rgba(255,255,255,.7),0 16px 30px -24px rgba(16,24,40,.4)}
 .ai .ai-acc__art .il-svg{width:100%;height:100%}
 .ai .ai-acc__body h3{font-size:clamp(1.15rem,1.6vw,1.45rem);font-weight:700;line-height:1.28;letter-spacing:-.02em;text-wrap:pretty}
 .ai .ai-acc__body ul{display:grid;gap:8px;margin-top:18px}
@@ -215,10 +215,13 @@ html.js .ai .ai-acc__p:not(.is-open) .ai-acc__body{display:none}
   html.js .ai .ai-acc__p.is-open .ai-acc__name{writing-mode:horizontal-tb;transform:none;font-size:1.2rem;white-space:normal}
   html.js .ai .ai-acc__p.is-open .ai-acc__n{order:0}
   html.js .ai .ai-acc__p.is-open .ai-acc__btn>i{order:-1}
-  html.js .ai .ai-acc__p:not(.is-open) .ai-acc__body{display:block}
-  html.js .ai .ai-acc__body{position:absolute;left:0;right:0;bottom:0;display:block;min-width:440px;padding:0 28px 28px;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+  html.js .ai .ai-acc__p:not(.is-open) .ai-acc__body{display:flex}
+  /* the body fills the panel under its header; the illustration takes whatever height is left */
+  html.js .ai .ai-acc__body{position:absolute;top:96px;left:0;right:0;bottom:0;display:flex;flex-direction:column;min-width:440px;padding:0 28px 28px;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
   html.js .ai .ai-acc__p.is-open .ai-acc__body{opacity:1;visibility:visible;transition:opacity .5s ease .35s,visibility 0s}
   html.js .ai .ai-acc__body ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.js .ai .ai-acc__art{flex:1 1 auto;height:auto;min-height:120px}
+  html.js .ai .ai-acc__body>:not(.ai-acc__art){flex:none}
 }
 
 /* ---------- 07 use cases: three solution examples on devices ---------- */
