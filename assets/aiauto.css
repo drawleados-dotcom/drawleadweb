@@ -192,6 +192,8 @@ html.js .ai .ai-agent.is-in .ai-msg,html.js .ai .ai-agent.is-in .ai-trace li{opa
 .ai .ai-acc__btn>i{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;background:#fff;color:var(--tink)}
 .ai .ai-acc__name{font-family:var(--f-head);font-size:1.12rem;font-weight:700;line-height:1.2;letter-spacing:-.015em}
 .ai .ai-acc__body{padding:0 22px 24px}
+.ai .ai-acc__art{overflow:hidden;height:clamp(110px,12vw,138px);margin-bottom:18px;border-radius:18px;--il-bg:rgba(255,255,255,.72);background:var(--il-bg)}
+.ai .ai-acc__art .il-svg{width:100%;height:100%}
 .ai .ai-acc__body h3{font-size:clamp(1.15rem,1.6vw,1.45rem);font-weight:700;line-height:1.28;letter-spacing:-.02em;text-wrap:pretty}
 .ai .ai-acc__body ul{display:grid;gap:8px;margin-top:18px}
 .ai .ai-acc__body li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;font-size:.88rem;font-weight:600}
@@ -202,7 +204,7 @@ html.js .ai .ai-agent.is-in .ai-msg,html.js .ai .ai-agent.is-in .ai-trace li{opa
 /* with JS: below 981px it's an accordion; at 981px and up the panels sit side by side and the open one widens */
 html.js .ai .ai-acc__p:not(.is-open) .ai-acc__body{display:none}
 @media (min-width:981px){
-  html.js .ai .ai-acc{display:flex;gap:12px;height:clamp(500px,40vw,560px)}
+  html.js .ai .ai-acc{display:flex;gap:12px;height:clamp(580px,46vw,640px)}
   html.js .ai .ai-acc__p{position:relative;flex:1 1 0;min-width:0;transition:flex-grow .7s var(--ease),background .4s ease}
   html.js .ai .ai-acc__p.is-open{flex-grow:5.2;background:var(--pt)}
   html.js .ai .ai-acc__btn{position:absolute;inset:0;flex-direction:column;justify-content:space-between;align-items:center;gap:16px;padding:22px 0 26px;text-align:center}
