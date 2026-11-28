@@ -438,14 +438,17 @@ foreach ($aiWeek as [$lbl, $pct, $col]) {
           <p><?= h($text) ?></p>
           <div class="ai-ft">
             <div><small>From</small><?= h($from) ?></div>
+            <i class="ai-ft__arr" aria-hidden="true"><?= $aiIc('arrow') ?></i>
             <div><small>To</small><?= h($to) ?></div>
           </div>
+          <div class="ai-uc__foot">
           <ul class="ai-uc__chips" role="list"><?php foreach ($caps as $c): ?><li><?= h($c) ?></li><?php endforeach; ?></ul>
 <?php if ($href): ?>
           <a class="ai-uc__cta" href="<?= h($href) ?>"><span>Explore Project</span><i><?= $aiIc('arrow') ?></i></a>
 <?php else: ?>
           <a class="ai-uc__cta" href="/book" data-book><span>Discuss This Solution</span><i><?= $aiIc('arrow') ?></i></a>
 <?php endif; ?>
+          </div>
         </div>
       </article>
 <?php endforeach; ?>
