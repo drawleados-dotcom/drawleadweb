@@ -148,6 +148,8 @@ $aiUse = [
     ['sky', 'Business Process Automation', 'Reduce Manual Coordination Across Business Operations.', 'A workflow automation solution connecting business activities, task updates and notifications to improve process visibility and reduce repetitive coordination.', ['Workflow Automation', 'API Integrations', 'Automated Notifications', 'Data Synchronization'], 'Manual updates and disconnected processes.', 'Connected workflows and automated information flow.', $aiCase('business-process-automation', ''), 'board'],
 ];
 
+// the words in each use-case heading that get the underline
+$aiAccent = ['Structured Business Workflows.', 'Easier to Access.', 'Across Business Operations.'];
 // the donut in 02: each share as a dash on one circle (r 70 → circumference 439.82)
 $aiDonut = '';
 $aiOff = 0.0;
@@ -408,47 +410,49 @@ foreach ($aiWeek as [$lbl, $pct, $col]) {
     </div>
     <div class="ai-uses">
 <?php foreach ($aiUse as $i => [$tint, $label, $title, $text, $caps, $from, $to, $href, $dev]): ?>
-      <article class="ai-uc t-<?= $tint ?> reveal" style="--pt:<?= $aiTint[$tint] ?>;--d:<?= $i * .08 ?>s">
-        <div class="ai-dev ai-dev--<?= $dev ?>" aria-hidden="true">
+      <article class="ai-uc t-<?= $tint ?>" style="--pt:<?= $aiTint[$tint] ?>">
+        <div class="ai-dev ai-dev--<?= $dev ?> reveal" aria-hidden="true">
 <?php if ($dev === 'phone'): ?>
           <div class="ai-phone">
-            <div class="ai-phone__hd"><span class="ai-phone__av"><?= $aiIc('bag') ?></span><span><b>Your Brand</b><small>Business account</small></span></div>
+            <div class="ai-phone__hd"><span class="ai-phone__av"><?= $aiIc('bag') ?></span><span><b>Your Brand</b><small>Business account</small></span><em>Online</em></div>
             <p class="ai-b ai-b--in">I'd like to book a site visit this week.</p>
             <p class="ai-b ai-b--out">Sure! Pick a slot that suits you 👇</p>
-            <span class="ai-phone__btns"><i>Wed · 11 AM</i><i>Thu · 4 PM</i><i>Talk to sales</i></span>
-            <p class="ai-b ai-b--sys"><?= $aiIc('check') ?>Visit booked · added to CRM</p>
+            <span class="ai-phone__btns"><i>Wed · 11 AM</i><i class="on">Thu · 4 PM</i><i>Talk to sales</i></span>
           </div>
+          <span class="ai-chip"><i><?= $aiIc('check') ?></i><span><b>Visit booked</b><small>Added to CRM · sales notified</small></span></span>
 <?php elseif ($dev === 'assistant'): ?>
           <div class="ai-asst">
+            <div class="ai-asst__hd"><b>Business Assistant</b><span><i class="on">Ask</i><i>Sources</i></span></div>
             <p class="ai-asst__q">Which branch had the most open service requests last month?</p>
             <div class="ai-asst__a"><span class="ai-asst__av"><?= $aiIc('sparkle') ?></span><span>Branch B, with 42 open requests, mostly installation delays.<span class="ai-asst__src"><?= $aiIc('doc') ?>Service log · March.xlsx</span></span></div>
             <span class="ai-asst__in"><?= $aiIc('search') ?>Ask about your business…</span>
           </div>
+          <span class="ai-chip"><i><?= $aiIc('sparkle') ?></i><span><b>Answer found</b><small>From 3 connected sources</small></span></span>
 <?php else: ?>
           <div class="ai-board">
+            <div class="ai-board__hd"><b>Order #2048 workflow</b><small>4 steps · automated</small></div>
 <?php foreach ([['users', 'Task assigned', 'Site team', 'on'], ['check', 'Approval received', 'Manager', 'on'], ['bell', 'Customer notified', 'WhatsApp', 'on'], ['db', 'Records synced', 'CRM · ERP', 'run']] as [$bi, $bt, $bs, $st]): ?>
             <span class="ai-board__row ai-board__row--<?= $st ?>"><i><?= $aiIc($bi) ?></i><span><b><?= $bt ?></b><small><?= $bs ?></small></span><em><?= $st === 'on' ? 'Done' : 'Syncing' ?></em></span>
 <?php endforeach; ?>
           </div>
+          <span class="ai-chip"><i><?= $aiIc('bolt') ?></i><span><b>No manual updates</b><small>Every team kept in sync</small></span></span>
 <?php endif; ?>
         </div>
-        <div class="ai-uc__txt">
-          <span class="ai-uc__k"><?= $aiN($i) ?> — <?= h($label) ?><span><?= $href ? 'Case study' : 'Solution example' ?></span></span>
-          <h3><?= h($title) ?></h3>
+        <div class="ai-uc__txt reveal" style="--d:.08s">
+          <div class="ai-uc__k"><span class="ai-uc__pill"><b><?= $aiN($i) ?></b><?= h($label) ?></span><span class="ai-uc__tag"><?= $href ? 'Case study' : 'Solution example' ?></span></div>
+          <h3><?= str_replace(h($aiAccent[$i]), '<span class="ai-uc__mk">' . h($aiAccent[$i]) . '</span>', h($title)) ?></h3>
           <p><?= h($text) ?></p>
-          <div class="ai-ft">
-            <div><small>From</small><?= h($from) ?></div>
-            <i class="ai-ft__arr" aria-hidden="true"><?= $aiIc('arrow') ?></i>
-            <div><small>To</small><?= h($to) ?></div>
-          </div>
-          <div class="ai-uc__foot">
+          <dl class="ai-fx">
+            <div><dt>From</dt><dd><?= h($from) ?></dd></div>
+            <div><dt>To</dt><dd><?= h($to) ?></dd></div>
+          </dl>
+          <span class="ai-uc__cl">Capabilities:</span>
           <ul class="ai-uc__chips" role="list"><?php foreach ($caps as $c): ?><li><?= h($c) ?></li><?php endforeach; ?></ul>
 <?php if ($href): ?>
-          <a class="ai-uc__cta" href="<?= h($href) ?>"><span>Explore Project</span><i><?= $aiIc('arrow') ?></i></a>
+          <a class="ai-uc__btn" href="<?= h($href) ?>"><span>Explore Project</span><i><?= $aiIc('arrow') ?></i></a>
 <?php else: ?>
-          <a class="ai-uc__cta" href="/book" data-book><span>Discuss This Solution</span><i><?= $aiIc('arrow') ?></i></a>
+          <a class="ai-uc__btn" href="/book" data-book><span>Discuss This Solution</span><i><?= $aiIc('arrow') ?></i></a>
 <?php endif; ?>
-          </div>
         </div>
       </article>
 <?php endforeach; ?>
