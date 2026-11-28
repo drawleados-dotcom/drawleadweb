@@ -143,9 +143,9 @@ $aiIndArt = [
 
 // 07 · use cases [tint, label, title, text, capabilities, from, to, href, device]
 $aiUse = [
-    ['mint', 'WhatsApp Business Automation', 'Turn Customer Conversations into Structured Business Workflows.', 'A WhatsApp automation solution designed to streamline customer communication, automate responses and connect conversations with business processes.', ['WhatsApp Business API Integration', 'Automated Message Workflows', 'Customer Communication Management', 'CRM & System Integration'], 'Manually managing customer conversations and follow-ups.', 'Structured communication and automated customer workflows.', $aiCase('whatsapp-business-automation', '/case-studies'), 'phone'],
-    ['lilac', 'AI-Powered Business Assistant', 'Make Business Information Easier to Access.', 'An AI assistant concept designed to help teams interact with business information through natural-language queries and connected knowledge sources.', ['AI Assistant Development', 'Knowledge Base Integration', 'Information Retrieval', 'Conversational Interfaces'], 'Searching across multiple documents and information sources.', 'A conversational interface for accessing relevant information.', $aiCase('ai-powered-business-assistant', '/case-studies'), 'assistant'],
-    ['sky', 'Business Process Automation', 'Reduce Manual Coordination Across Business Operations.', 'A workflow automation solution connecting business activities, task updates and notifications to improve process visibility and reduce repetitive coordination.', ['Workflow Automation', 'API Integrations', 'Automated Notifications', 'Data Synchronization'], 'Manual updates and disconnected processes.', 'Connected workflows and automated information flow.', $aiCase('business-process-automation', '/case-studies'), 'board'],
+    ['mint', 'WhatsApp Business Automation', 'Turn Customer Conversations into Structured Business Workflows.', 'A WhatsApp automation solution designed to streamline customer communication, automate responses and connect conversations with business processes.', ['WhatsApp Business API Integration', 'Automated Message Workflows', 'Customer Communication Management', 'CRM & System Integration'], 'Manually managing customer conversations and follow-ups.', 'Structured communication and automated customer workflows.', $aiCase('whatsapp-business-automation', ''), 'phone'],
+    ['lilac', 'AI-Powered Business Assistant', 'Make Business Information Easier to Access.', 'An AI assistant concept designed to help teams interact with business information through natural-language queries and connected knowledge sources.', ['AI Assistant Development', 'Knowledge Base Integration', 'Information Retrieval', 'Conversational Interfaces'], 'Searching across multiple documents and information sources.', 'A conversational interface for accessing relevant information.', $aiCase('ai-powered-business-assistant', ''), 'assistant'],
+    ['sky', 'Business Process Automation', 'Reduce Manual Coordination Across Business Operations.', 'A workflow automation solution connecting business activities, task updates and notifications to improve process visibility and reduce repetitive coordination.', ['Workflow Automation', 'API Integrations', 'Automated Notifications', 'Data Synchronization'], 'Manual updates and disconnected processes.', 'Connected workflows and automated information flow.', $aiCase('business-process-automation', ''), 'board'],
 ];
 
 // the donut in 02: each share as a dash on one circle (r 70 → circumference 439.82)
@@ -433,7 +433,7 @@ foreach ($aiWeek as [$lbl, $pct, $col]) {
 <?php endif; ?>
         </div>
         <div class="ai-uc__txt">
-          <span class="ai-uc__k"><span>Solution example</span><?= $aiN($i) ?> — <?= h($label) ?></span>
+          <span class="ai-uc__k"><?= $aiN($i) ?> — <?= h($label) ?><span><?= $href ? 'Case study' : 'Solution example' ?></span></span>
           <h3><?= h($title) ?></h3>
           <p><?= h($text) ?></p>
           <div class="ai-ft">
@@ -441,12 +441,16 @@ foreach ($aiWeek as [$lbl, $pct, $col]) {
             <div><small>To</small><?= h($to) ?></div>
           </div>
           <ul class="ai-uc__chips" role="list"><?php foreach ($caps as $c): ?><li><?= h($c) ?></li><?php endforeach; ?></ul>
+<?php if ($href): ?>
           <a class="ai-uc__cta" href="<?= h($href) ?>"><span>Explore Project</span><i><?= $aiIc('arrow') ?></i></a>
+<?php else: ?>
+          <a class="ai-uc__cta" href="/book" data-book><span>Discuss This Solution</span><i><?= $aiIc('arrow') ?></i></a>
+<?php endif; ?>
         </div>
       </article>
 <?php endforeach; ?>
     </div>
-    <p class="ai-fine reveal">Shown as solution examples. Screens use sample data.</p>
+    <p class="ai-fine reveal">Solution examples unless marked as a case study. Screens use sample data.</p>
   </div>
 </section>
 
