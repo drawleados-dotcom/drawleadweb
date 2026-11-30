@@ -157,36 +157,49 @@ $aiInd = [
     ['briefcase', 'lilac', 'Professional Services', 'Are your employees spending more time managing administrative work than serving clients?', ['Client Enquiry Automation', 'Document & Proposal Assistance', 'Meeting & Follow-Up Automation', 'Internal Knowledge Assistants'], 'Automate Your Service Workflows'],
     ['megaphone', 'rose', 'Sales & Marketing Teams', 'Are leads, campaigns and customer conversations spread across multiple platforms?', ['Lead Qualification Agents', 'CRM Workflow Automation', 'WhatsApp Follow-Up Automation', 'Marketing Data Reporting'], 'Build Your AI-Powered Growth Engine'],
 ];
-// one illustration per industry, minimal and in the home dashboard style: what happens on
-// the left, what the automation does about it on the right, a dot running between (400 × 220)
-$aiTile = function (int $x, int $y, int $w, int $h, string $tint, string $ink, string $icon, string $t, string $s, string $extra = '') use ($aiIl): string {
-    return '<rect class="xc" x="' . $x . '" y="' . $y . '" width="' . $w . '" height="' . $h . '" rx="16"/>'
-        . '<rect x="' . $x . '" y="' . ($y + 18) . '" width="3.5" height="' . ($h - 36) . '" rx="1.75" fill="' . $ink . '"/>'
-        . '<rect x="' . ($x + 16) . '" y="' . ($y + 16) . '" width="34" height="34" rx="10" fill="' . $tint . '"/>' . $aiIl($icon, $x + 24, $y + 24, 18, $ink)
-        . '<text class="xt" x="' . ($x + 60) . '" y="' . ($y + 31) . '">' . $t . '</text><text class="xs" x="' . ($x + 60) . '" y="' . ($y + 46) . '">' . $s . '</text>' . $extra;
-};
-$aiPill = fn (int $x, int $y, int $w, string $label, string $fill = '#DAF1E5', string $ink = '#1d7a49'): string => '<rect x="' . $x . '" y="' . $y . '" width="' . $w . '" height="20" rx="10" fill="' . $fill . '"/><text class="xb" x="' . ($x + $w / 2) . '" y="' . ($y + 13.5) . '" text-anchor="middle" fill="' . $ink . '">' . $label . '</text>';
-$aiBar = fn (int $x, int $y, int $pct, string $ink): string => '<rect x="' . $x . '" y="' . $y . '" width="104" height="6" rx="3" fill="#EEF1EF"/><rect x="' . $x . '" y="' . $y . '" width="' . round(104 * $pct / 100) . '" height="6" rx="3" fill="' . $ink . '"/><text class="xb" x="' . ($x + 112) . '" y="' . ($y + 6.5) . '" fill="' . $ink . '">' . $pct . '%</text>';
-$aiLink = $aiFlowDot('M190 86C214 86 200 146 222 146', '2.2s');
+// one illustration per industry, in the home dashboard style but each its own picture:
+// the thing that business looks at every day, with automation doing its part (400 × 220)
+$aiChk = fn (int $cx, int $cy, int $r = 8): string => '<circle class="g" cx="' . $cx . '" cy="' . $cy . '" r="' . $r . '"/>' . $aiIl('check', $cx - $r + 2, $cy - $r + 2, ($r - 2) * 2, '#fff');
+$aiRow = fn (int $y, string $label, int $pct, string $ink): string => '<text class="xs xd" x="36" y="' . ($y + 7) . '">' . $label . '</text><rect x="92" y="' . $y . '" width="120" height="8" rx="4" fill="#EEF1EF"/><rect class="rise-x" x="92" y="' . $y . '" width="' . round(120 * $pct / 100) . '" height="8" rx="4" fill="' . $ink . '"/><text class="xb" x="222" y="' . ($y + 8) . '" fill="' . $ink . '">' . $pct . '%</text>';
 $aiIndArt = [
-    // construction
-    $aiTile(14, 34, 176, 104, '#F8E6D6', '#C77A3E', 'hardhat', 'Site update', 'Slab work · Site A', $aiBar(30, 102, 72, '#C77A3E')) . $aiLink
-    . $aiTile(222, 96, 166, 100, '#DAF1E5', '#1d7a49', 'doc', 'Report sent', 'To owner on WhatsApp', $aiPill(238, 162, 58, 'Auto')),
-    // healthcare
-    $aiTile(14, 34, 176, 104, '#DAF1E5', '#1d7a49', 'stetho', 'Appointment', 'Tue · 10:30 AM', $aiPill(30, 100, 80, 'Booked online')) . $aiLink
-    . $aiTile(222, 96, 166, 100, '#FFF1D6', '#B7791F', 'bell', 'Reminder sent', 'A day before · WhatsApp', $aiPill(238, 162, 74, 'Confirmed')),
-    // ecommerce
-    $aiTile(14, 34, 176, 104, '#DFEAF9', '#3F6FC4', 'chat', 'Where is my order?', 'Customer · 9:42 PM', $aiPill(30, 100, 72, 'New chat', '#DFEAF9', '#3F6FC4')) . $aiLink
-    . $aiTile(222, 96, 166, 100, '#E8E2F5', '#7656C2', 'sparkle', 'Out for delivery', 'Order #2048 · today', $aiPill(238, 162, 76, 'AI answered')),
-    // manufacturing
-    $aiTile(14, 34, 176, 104, '#EDF0D7', '#6E7B1E', 'doc', 'Delivery note', '48 line items read', $aiPill(30, 100, 70, 'Scanned', '#EDF0D7', '#6E7B1E')) . $aiLink
-    . $aiTile(222, 96, 166, 100, '#DAF1E5', '#1d7a49', 'chart', 'Stock updated', 'Inventory · live', $aiPill(238, 162, 96, 'No data entry')),
-    // professional services
-    $aiTile(14, 34, 176, 104, '#E8E2F5', '#7656C2', 'mail', 'Client enquiry', 'From your website', $aiPill(30, 100, 60, 'New', '#E8E2F5', '#7656C2')) . $aiLink
-    . $aiTile(222, 96, 166, 100, '#DAF1E5', '#1d7a49', 'sparkle', 'Proposal drafted', 'From your templates', $aiPill(238, 162, 82, 'Ready to review')),
-    // sales & marketing
-    $aiTile(14, 34, 176, 104, '#F5E1E9', '#B03F6A', 'target', 'New lead', 'Meta Ads · score 86', $aiPill(30, 100, 50, 'Hot', '#F5E1E9', '#B03F6A')) . $aiLink
-    . $aiTile(222, 96, 166, 100, '#DAF1E5', '#1d7a49', 'chat', 'Follow-up sent', 'WhatsApp · 2 min later', $aiPill(238, 162, 90, 'CRM updated')),
+    // construction: three sites' progress on one board, the evening report going out by itself
+    '<rect class="xc" x="18" y="20" width="252" height="180" rx="16"/><rect x="34" y="36" width="34" height="34" rx="10" fill="#F8E6D6"/>' . $aiIl('hardhat', 42, 44, 18, '#C77A3E') . '<text class="xt" x="78" y="51">Project progress</text><text class="xs" x="78" y="65">3 sites · updated today</text>'
+    . $aiRow(96, 'Site A', 72, '#C77A3E') . $aiRow(128, 'Site B', 45, '#C77A3E') . $aiRow(160, 'Site C', 90, '#1d7a49')
+    . '<g class="float" style="--d:.3s"><rect class="xc" x="232" y="112" width="156" height="72" rx="16"/><rect x="246" y="126" width="32" height="32" rx="10" fill="#DCF8C6"/>' . $aiIl('chat', 253, 133, 18, '#1d7a49') . '<text class="xt" x="288" y="140">Report sent</text><text class="xs" x="288" y="154">To owner · 6:00 PM</text>' . $aiChk(374, 126, 7) . '</g>',
+    // healthcare: the week's appointments, a slot booked, tomorrow's reminder already sent
+    '<rect class="xc" x="18" y="20" width="236" height="180" rx="16"/><text class="xt" x="34" y="44">This week</text><text class="xs" x="34" y="58">Branch 2 · physiotherapy</text>'
+    . implode('', array_map(fn ($d, $i) => '<rect x="' . (34 + $i * 42) . '" y="70" width="36" height="44" rx="10" fill="' . ($i === 2 ? '#1d7a49' : '#F3F5F4') . '"/><text class="xs" x="' . (52 + $i * 42) . '" y="86" text-anchor="middle"' . ($i === 2 ? ' style="fill:#cfeedd"' : '') . '>' . $d[0] . '</text><text class="xt" x="' . (52 + $i * 42) . '" y="104" text-anchor="middle"' . ($i === 2 ? ' style="fill:#fff"' : '') . '>' . $d[1] . '</text>', [['Mon', '12'], ['Tue', '13'], ['Wed', '14'], ['Thu', '15'], ['Fri', '16']], range(0, 4)))
+    . '<rect x="34" y="128" width="204" height="26" rx="9" fill="#F3F5F4"/><text class="xs" x="46" y="145">9:00 AM · open</text><rect x="34" y="162" width="204" height="26" rx="9" fill="#DAF1E5"/><text class="xup" x="46" y="179">10:30 AM · booked online</text>' . $aiChk(224, 175, 7)
+    . '<g class="float" style="--d:.4s"><rect class="xc" x="236" y="36" width="150" height="82" rx="16"/><rect x="250" y="50" width="32" height="32" rx="10" fill="#FFF1D6"/>' . $aiIl('bell', 257, 57, 18, '#B7791F') . '<text class="xt" x="292" y="64">Reminder</text><text class="xs" x="292" y="78">sent on WhatsApp</text><text class="xs" x="250" y="102">“See you tomorrow, 10:30.”</text></g>',
+    // ecommerce: the customer asks, the AI answers, the order tracker shows where it is
+    '<rect class="xc" x="18" y="16" width="250" height="120" rx="16"/><rect x="32" y="30" width="132" height="28" rx="12" fill="#F3F5F4"/><text class="xs xd" x="44" y="48">Where is my order?</text>'
+    . '<rect x="92" y="68" width="162" height="52" rx="12" fill="#E8E2F5"/><circle cx="110" cy="86" r="9" fill="#7656C2"/>' . $aiIl('sparkle', 104, 80, 12, '#fff') . '<text class="xs xd" x="126" y="89">Out for delivery today,</text><text class="xs xd" x="126" y="103">arriving by 6 PM.</text>'
+    . '<rect class="xc" x="44" y="148" width="344" height="58" rx="16"/><path d="M76 168H332" stroke="#e3e9e5" stroke-width="3"/><path d="M76 168H244" stroke="#1d7a49" stroke-width="3"/>'
+    . $aiChk(76, 168, 9) . $aiChk(160, 168, 9) . '<circle class="g pulse" cx="244" cy="168" r="9"/><circle cx="244" cy="168" r="9" fill="#fff" stroke="#1d7a49" stroke-width="3"/><circle cx="332" cy="168" r="9" fill="#fff" stroke="#d6ddd9" stroke-width="3"/>'
+    . '<text class="xs" x="76" y="194" text-anchor="middle">Packed</text><text class="xs" x="160" y="194" text-anchor="middle">Shipped</text><text class="xb" x="244" y="194" text-anchor="middle" fill="#1d7a49">On the way</text><text class="xs" x="332" y="194" text-anchor="middle">Delivered</text>'
+    . '<g class="float" style="--d:.5s"><rect x="282" y="30" width="96" height="22" rx="11" fill="#DAF1E5"/><text class="xup" x="330" y="45" text-anchor="middle">AI answered</text></g>',
+    // manufacturing: a delivery note read automatically, the stock table updating itself
+    '<rect class="xc" x="18" y="22" width="136" height="176" rx="16"/><rect x="32" y="36" width="32" height="32" rx="10" fill="#EDF0D7"/>' . $aiIl('doc', 39, 43, 18, '#6E7B1E') . '<text class="xt" x="32" y="90">Delivery note</text>'
+    . '<rect x="32" y="102" width="108" height="6" rx="3" fill="#EEF1EF"/><rect x="32" y="116" width="90" height="6" rx="3" fill="#EEF1EF"/><rect x="32" y="130" width="100" height="6" rx="3" fill="#EEF1EF"/><rect x="32" y="144" width="80" height="6" rx="3" fill="#EEF1EF"/><g class="float"><rect x="26" y="122" width="120" height="3" rx="1.5" fill="#32B46F" opacity=".7"/></g><rect x="32" y="166" width="70" height="20" rx="10" fill="#EDF0D7"/><text class="xb" x="67" y="179.5" text-anchor="middle" fill="#6E7B1E">Scanned</text>'
+    . $aiFlowDot('M154 110H184', '1.4s')
+    . '<rect class="xc" x="184" y="22" width="204" height="176" rx="16"/><text class="xt" x="200" y="46">Inventory</text><text class="xs" x="200" y="60">Updated just now</text><rect x="314" y="34" width="58" height="20" rx="10" fill="#DAF1E5"/><text class="xup" x="343" y="47.5" text-anchor="middle">Live</text>'
+    . '<text class="xs xd" x="200" y="92">Steel rods</text><text class="xb" x="372" y="92" text-anchor="end" fill="#111827">340</text><path d="M200 102H372" stroke="#eef1ef"/>'
+    . '<rect x="194" y="108" width="184" height="26" rx="8" fill="#DAF1E5"/><text class="xs xd" x="200" y="125">Cement bags</text><text class="xup" x="372" y="125" text-anchor="end">+120</text>'
+    . '<text class="xs xd" x="200" y="156">Paint (litres)</text><text class="xb" x="372" y="156" text-anchor="end" fill="#111827">85</text><path d="M200 166H372" stroke="#eef1ef"/><text class="xs xd" x="200" y="184">Bolts (boxes)</text><text class="xb" x="372" y="184" text-anchor="end" fill="#111827">52</text>',
+    // professional services: an inbox of enquiries, the AI drafting the proposal for one
+    '<rect class="xc" x="18" y="18" width="214" height="184" rx="16"/><text class="xt" x="34" y="42">Enquiries</text><text class="xs" x="34" y="56">3 new today</text>'
+    . '<rect x="28" y="70" width="194" height="36" rx="10" fill="#F7F5FC" stroke="#cfc3ef"/><circle cx="46" cy="88" r="9" fill="#E8E2F5"/><text class="xs xd" x="62" y="85">Website · audit request</text><text class="xs" x="62" y="98">2 min ago</text>'
+    . '<rect x="28" y="114" width="194" height="36" rx="10" fill="#F7F7F7"/><circle cx="46" cy="132" r="9" fill="#DFEAF9"/><text class="xs xd" x="62" y="129">Referral · tax filing</text><text class="xs" x="62" y="142">1 hr ago</text>'
+    . '<rect x="28" y="158" width="194" height="36" rx="10" fill="#F7F7F7"/><circle cx="46" cy="176" r="9" fill="#F8E6D6"/><text class="xs xd" x="62" y="173">Email · monthly retainer</text><text class="xs" x="62" y="186">This morning</text>'
+    . '<g class="float" style="--d:.3s"><rect class="xc" x="206" y="44" width="182" height="132" rx="16"/><circle class="g" cx="230" cy="70" r="13"/>' . $aiIl('sparkle', 222, 62, 16, '#fff') . '<text class="xt" x="252" y="67">Proposal draft</text><text class="xs" x="252" y="81">From your templates</text>'
+    . '<rect class="typeln" x="222" y="100" width="148" height="6" rx="3" fill="#E5E7EB" style="--d:0s"/><rect class="typeln" x="222" y="114" width="128" height="6" rx="3" fill="#E5E7EB" style="--d:.3s"/><rect class="typeln" x="222" y="128" width="140" height="6" rx="3" fill="#E5E7EB" style="--d:.6s"/><rect x="222" y="146" width="96" height="20" rx="10" fill="#DAF1E5"/><text class="xup" x="270" y="159.5" text-anchor="middle">Ready to review</text></g>',
+    // sales & marketing: the month's funnel, and the WhatsApp follow-up that went out by itself
+    '<rect class="xc" x="18" y="20" width="244" height="180" rx="16"/><rect x="34" y="36" width="32" height="32" rx="10" fill="#F5E1E9"/>' . $aiIl('target', 41, 43, 18, '#B03F6A') . '<text class="xt" x="76" y="50">Leads this month</text><text class="xs" x="76" y="64">Meta · Google · Website</text>'
+    . '<text class="xs xd" x="34" y="100">New</text><rect class="rise-x" x="96" y="92" width="140" height="12" rx="6" fill="#F5E1E9"/><text class="xb" x="244" y="102" text-anchor="end" fill="#B03F6A">120</text>'
+    . '<text class="xs xd" x="34" y="130">Qualified</text><rect class="rise-x" x="96" y="122" width="78" height="12" rx="6" fill="#E7A3BC"/><text class="xb" x="182" y="132" fill="#B03F6A">48</text>'
+    . '<text class="xs xd" x="34" y="160">Won</text><rect class="rise-x" x="96" y="152" width="26" height="12" rx="6" fill="#B03F6A"/><text class="xb" x="130" y="162" fill="#B03F6A">12</text>'
+    . '<g class="float" style="--d:.4s"><path d="M262 58h112a12 12 0 0 1 12 12v44a12 12 0 0 1-12 12h-98l-14 12v-12a12 12 0 0 1-12-12V70a12 12 0 0 1 12-12z" fill="#DCF8C6"/><text class="xs xd" x="264" y="82">Thanks for your interest!</text><text class="xs xd" x="264" y="96">Here is the brochure.</text><text class="xs" x="374" y="116" text-anchor="end">✓✓ 2 min</text></g>'
+    . '<rect x="268" y="156" width="104" height="22" rx="11" fill="#DAF1E5"/><text class="xup" x="320" y="171" text-anchor="middle">CRM updated</text>',
 ];
 
 // 07 · use cases [tint, label, title, text, capabilities, from, to, href, device]

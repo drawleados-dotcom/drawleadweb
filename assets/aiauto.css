@@ -143,6 +143,9 @@ html.js .ai .ai-agent.is-in .ai-msg,html.js .ai .ai-agent.is-in .ai-trace li{opa
 .ai :is(.ai-card__art,.ai-acc__art) text.xs{font:500 9.5px var(--f-body);fill:#6b7280}
 .ai :is(.ai-card__art,.ai-acc__art) text.xb{font:700 9.5px var(--f-body)}
 .ai :is(.ai-card__art,.ai-acc__art) text.xup{font:700 9px var(--f-body);fill:#1d7a49}
+.ai :is(.ai-card__art,.ai-acc__art) text.xd{fill:#111827;font-weight:600}
+.ai .ai-acc__art .rise-x{transform-box:fill-box;transform-origin:left;animation:aiGrowX 3.2s ease-in-out infinite alternate}
+@keyframes aiGrowX{from{transform:scaleX(.55)}to{transform:scaleX(1)}}
 
 /* ---------- 04 connected: a workflow-builder canvas ---------- */
 .ai .ai-conn{padding:0 clamp(10px,1.4vw,20px)}
@@ -355,4 +358,5 @@ html.js .ai .ai-acc__p:not(.is-open) .ai-acc__body{display:none}
   .ai .ai-note:hover,.ai .ai-3d:hover,.ai .ai-node:hover,.ai .ai-uc:hover{transform:rotate(var(--r,0deg))}
   .ai .ai-deck__it{position:relative;top:auto}
   .ai :is(.ai-card__art,.ai-acc__art) circle:has(animateMotion){display:none}
+  .ai .ai-acc__art .rise-x{animation:none}
 }
