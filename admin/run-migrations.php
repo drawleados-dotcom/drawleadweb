@@ -811,6 +811,20 @@ function migration_036_statements(): array
     ];
 }
 
+function migration_037_statements(): array
+{
+    // Same SQL as _dev/sql/migrations/037_marketing_growth_page.sql (_dev/sql/ isn't deployed).
+    // The Marketing & Growth landing page, rendered by templates/marketing-growth-body.php.
+    // Published; add it to the menu from Admin → Menu when ready.
+    return [
+        "INSERT IGNORE INTO pages (name, slug, meta_title, meta_description, template) VALUES
+         ('Marketing & Growth', '/marketing-growth',
+           'Performance Marketing, SEO & Lead Generation | Drawlead',
+           'Performance marketing, SEO, AEO and GEO, lead generation, conversion optimization and marketing analytics, connected into one growth engine around your business goals. Talk to Drawlead.',
+           'marketing-growth')",
+    ];
+}
+
 $log = [];
 $error = '';
 
@@ -923,6 +937,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($which === '036' || $which === 'all') {
         $toRun['036'] = migration_036_statements();
     }
+    if ($which === '037' || $which === 'all') {
+        $toRun['037'] = migration_037_statements();
+    }
 
     foreach ($toRun as $name => $statements) {
         try {
@@ -1020,6 +1037,7 @@ $migration033Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template
 $migration034Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'business-systems'")->fetchColumn() >= 1;
 $migration035Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'digital-commerce'")->fetchColumn() >= 1;
 $migration036Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'ai-automation'")->fetchColumn() >= 1;
+$migration037Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'marketing-growth'")->fetchColumn() >= 1;
 
 $pageTitle = 'Run Migrations';
 $pageSub = 'One-time database updates for new features.';
@@ -1485,7 +1503,20 @@ include __DIR__ . '/includes/header.php';
   <?php endif; ?>
 </div>
 
-<?php if (!$migration036Done || !$migration035Done || !$migration034Done || !$migration033Done || !$migration032Done ||!$migration031Done || !$migration002Done ||!$migration003Done || !$migration004Done || !$migration005Done || !$migration006Done || !$migration007Done || !$migration008Done || !$migration009Done || !$migration010Done || !$migration011Done || !$migration012Done || !$migration013Done || !$migration014Done || !$migration015Done || !$migration016Done || !$migration017Done || !$migration018Done || !$migration019Done || !$migration020Done || !$migration021Done || !$migration022Done || !$migration023Done || !$migration024Done || !$migration025Done || !$migration026Done || !$migration027Done || !$migration028Done || !$migration029Done || !$migration030Done): ?>
+<div class="card">
+  <div class="card-title">037 — Marketing &amp; Growth landing page</div>
+  <div class="card-desc">Adds the Marketing &amp; Growth landing page at /marketing-growth, published but not in the menu (add it from Admin → Menu when ready). Its layout lives in templates/marketing-growth-body.php with /assets/mgrowth.css and mgrowth.js, and every heading, paragraph and button can be edited in Admin → Pages → Page Content.</div>
+  <p style="margin-bottom:1rem"><span class="badge <?= $migration037Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration037Done ? 'Applied' : 'Pending' ?></span></p>
+  <?php if (!$migration037Done): ?>
+  <form method="post">
+    <?= csrf_field() ?>
+    <input type="hidden" name="run" value="037">
+    <button type="submit" class="btn btn-primary">Run Migration 037</button>
+  </form>
+  <?php endif; ?>
+</div>
+
+<?php if (!$migration037Done || !$migration036Done || !$migration035Done || !$migration034Done || !$migration033Done || !$migration032Done ||!$migration031Done || !$migration002Done ||!$migration003Done || !$migration004Done || !$migration005Done || !$migration006Done || !$migration007Done || !$migration008Done || !$migration009Done || !$migration010Done || !$migration011Done || !$migration012Done || !$migration013Done || !$migration014Done || !$migration015Done || !$migration016Done || !$migration017Done || !$migration018Done || !$migration019Done || !$migration020Done || !$migration021Done || !$migration022Done || !$migration023Done || !$migration024Done || !$migration025Done || !$migration026Done || !$migration027Done || !$migration028Done || !$migration029Done || !$migration030Done): ?>
 <div class="card">
   <form method="post">
     <?= csrf_field() ?>
