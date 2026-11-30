@@ -136,7 +136,13 @@ html.js .ai .ai-agent.is-in .ai-msg,html.js .ai .ai-agent.is-in .ai-trace li{opa
 .ai .ai-card__checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;margin-top:20px}
 .ai .ai-card__checks li{display:flex;align-items:flex-start;gap:10px;font-size:.88rem;font-weight:600;line-height:1.35;color:#111827}
 .ai .ai-card__checks .ic{flex:none;width:18px;height:18px;padding:3.5px;border-radius:50%;background:var(--deep);color:#fff;stroke-width:3}
-.ai .ai-card__art{overflow:hidden;border-radius:20px;aspect-ratio:200/140;--il-bg:#fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--pt),#1e3a5f 10%)}
+.ai .ai-card__art{overflow:hidden;border-radius:20px;aspect-ratio:400/280;--il-bg:#f7faf8;box-shadow:0 0 0 1px color-mix(in srgb,var(--pt),#1e3a5f 10%)}
+/* the dashboard-style pieces inside the art (same look as the home page's data illustration) */
+.ai .ai-card__art .xc{fill:#fff;stroke:#e3e9e5;stroke-width:1.2;filter:url(#ai-sh)}
+.ai .ai-card__art text.xt{font:700 12px var(--f-head);fill:#111827}
+.ai .ai-card__art text.xs{font:500 9.5px var(--f-body);fill:#6b7280}
+.ai .ai-card__art text.xb{font:700 9.5px var(--f-body)}
+.ai .ai-card__art text.xup{font:700 9px var(--f-body);fill:#1d7a49}
 
 /* ---------- 04 connected: a workflow-builder canvas ---------- */
 .ai .ai-conn{padding:0 clamp(10px,1.4vw,20px)}
@@ -348,4 +354,5 @@ html.js .ai .ai-acc__p:not(.is-open) .ai-acc__body{display:none}
   .ai .ai-note,.ai .ai-card,.ai .ai-3d,.ai .ai-node,.ai .ai-uc,.ai .ai-acc__p,.ai .ai-tks .step .step__card.tk{transition:none}
   .ai .ai-note:hover,.ai .ai-3d:hover,.ai .ai-node:hover,.ai .ai-uc:hover{transform:rotate(var(--r,0deg))}
   .ai .ai-deck__it{position:relative;top:auto}
+  .ai .ai-card__art circle:has(animateMotion){display:none}
 }
