@@ -825,6 +825,20 @@ function migration_037_statements(): array
     ];
 }
 
+function migration_038_statements(): array
+{
+    // Same SQL as _dev/sql/migrations/038_eight_week_program_page.sql (_dev/sql/ isn't deployed).
+    // The 8-Week Business Implementation Program page, rendered by templates/eight-week-program-body.php.
+    // Published; add it to the menu from Admin → Menu when ready.
+    return [
+        "INSERT IGNORE INTO pages (name, slug, meta_title, meta_description, template) VALUES
+         ('8-Week Implementation Program', '/8-week-program',
+           '8-Week Business Implementation Program | Drawlead',
+           'A structured 8-week program to audit your operations, redesign workflows, engineer connected business systems, train your teams and go live. Book a business strategy call with Drawlead.',
+           'eight-week-program')",
+    ];
+}
+
 $log = [];
 $error = '';
 
@@ -940,6 +954,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($which === '037' || $which === 'all') {
         $toRun['037'] = migration_037_statements();
     }
+    if ($which === '038' || $which === 'all') {
+        $toRun['038'] = migration_038_statements();
+    }
 
     foreach ($toRun as $name => $statements) {
         try {
@@ -1038,6 +1055,7 @@ $migration034Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template
 $migration035Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'digital-commerce'")->fetchColumn() >= 1;
 $migration036Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'ai-automation'")->fetchColumn() >= 1;
 $migration037Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'marketing-growth'")->fetchColumn() >= 1;
+$migration038Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'eight-week-program'")->fetchColumn() >= 1;
 
 $pageTitle = 'Run Migrations';
 $pageSub = 'One-time database updates for new features.';
@@ -1516,7 +1534,20 @@ include __DIR__ . '/includes/header.php';
   <?php endif; ?>
 </div>
 
-<?php if (!$migration037Done || !$migration036Done || !$migration035Done || !$migration034Done || !$migration033Done || !$migration032Done ||!$migration031Done || !$migration002Done ||!$migration003Done || !$migration004Done || !$migration005Done || !$migration006Done || !$migration007Done || !$migration008Done || !$migration009Done || !$migration010Done || !$migration011Done || !$migration012Done || !$migration013Done || !$migration014Done || !$migration015Done || !$migration016Done || !$migration017Done || !$migration018Done || !$migration019Done || !$migration020Done || !$migration021Done || !$migration022Done || !$migration023Done || !$migration024Done || !$migration025Done || !$migration026Done || !$migration027Done || !$migration028Done || !$migration029Done || !$migration030Done): ?>
+<div class="card">
+  <div class="card-title">038 — 8-Week Implementation Program page</div>
+  <div class="card-desc">Adds the 8-Week Business Implementation Program page at /8-week-program, published but not in the menu (add it from Admin → Menu when ready). Its layout lives in templates/eight-week-program-body.php with /assets/ewk.css and ewk.js, and every heading, paragraph and button can be edited in Admin → Pages → Page Content.</div>
+  <p style="margin-bottom:1rem"><span class="badge <?= $migration038Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration038Done ? 'Applied' : 'Pending' ?></span></p>
+  <?php if (!$migration038Done): ?>
+  <form method="post">
+    <?= csrf_field() ?>
+    <input type="hidden" name="run" value="038">
+    <button type="submit" class="btn btn-primary">Run Migration 038</button>
+  </form>
+  <?php endif; ?>
+</div>
+
+<?php if (!$migration038Done || !$migration037Done || !$migration036Done || !$migration035Done || !$migration034Done || !$migration033Done || !$migration032Done ||!$migration031Done || !$migration002Done ||!$migration003Done || !$migration004Done || !$migration005Done || !$migration006Done || !$migration007Done || !$migration008Done || !$migration009Done || !$migration010Done || !$migration011Done || !$migration012Done || !$migration013Done || !$migration014Done || !$migration015Done || !$migration016Done || !$migration017Done || !$migration018Done || !$migration019Done || !$migration020Done || !$migration021Done || !$migration022Done || !$migration023Done || !$migration024Done || !$migration025Done || !$migration026Done || !$migration027Done || !$migration028Done || !$migration029Done || !$migration030Done): ?>
 <div class="card">
   <form method="post">
     <?= csrf_field() ?>
