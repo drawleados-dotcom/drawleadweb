@@ -48,6 +48,7 @@
 .h10.blog-page .journal-post-meta{margin-bottom:28px;color:#708077;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
 .h10.blog-page .journal-post-image{overflow:hidden;max-height:520px;border:1px solid var(--journal-line);border-radius:22px;background:#eaf4ee;box-shadow:0 20px 60px rgba(16,43,27,.1)}
 .h10.blog-page .journal-post-image img{display:block;width:100%;max-height:520px;object-fit:cover}
+/* the reading layout the legal pages use (partials/legal-top.php); blog posts have their own, .jp-* at the end */
 .h10.blog-page .journal-post-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:start;padding-top:52px;padding-bottom:100px}
 .h10.blog-page .journal-post-content{max-width:760px;color:#35413a;font-size:16px;line-height:1.85}
 .h10.blog-page .journal-post-content h2,.h10.blog-page .journal-post-content h3{color:#151a18;letter-spacing:-.03em;line-height:1.2}
@@ -67,3 +68,102 @@
 .h10.blog-page .journal-back{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:#08784a;font-size:12px;font-weight:800;text-decoration:none;text-transform:uppercase;letter-spacing:.05em}
 @media(max-width:900px){.h10.blog-page .journal-hero__in{grid-template-columns:1fr}.h10.blog-page .journal-hero__art{min-height:280px}.h10.blog-page .journal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.h10.blog-page .journal-post-layout{grid-template-columns:1fr;gap:28px}.h10.blog-page .journal-post-aside{position:static}}
 @media(max-width:600px){.h10.blog-page .journal-hero{padding-top:125px;padding-bottom:62px}.h10.blog-page .journal-hero__in{gap:20px}.h10.blog-page .journal-hero__art{min-height:220px}.h10.blog-page .journal-orbit--one{width:220px;height:170px}.h10.blog-page .journal-orbit--two{width:180px;height:250px}.h10.blog-page .journal-orbit--three{width:280px;height:220px}.h10.blog-page .journal-hero__mark{width:90px;height:90px;border-radius:27px;font-size:48px}.h10.blog-page .journal-float{padding:8px 11px;font-size:11px}.h10.blog-page .journal-content{padding:52px 0 72px}.h10.blog-page .journal-section-head{align-items:flex-start}.h10.blog-page .journal-feature{grid-template-columns:1fr}.h10.blog-page .journal-feature__image{min-height:210px}.h10.blog-page .journal-feature__body{min-height:270px;padding:25px}.h10.blog-page .journal-grid{grid-template-columns:1fr}.h10.blog-page .journal-card{min-height:0}.h10.blog-page .journal-post-hero{padding-top:120px;padding-bottom:28px}.h10.blog-page .journal-post-image{border-radius:16px}.h10.blog-page .journal-post-layout{padding-top:34px;padding-bottom:68px}.h10.blog-page .journal-post-content{font-size:15px}.h10.blog-page .journal-post-content h2{font-size:27px}.h10.blog-page .journal-post-content h3{font-size:21px}}
+
+/* ==========================================================================
+   A blog post (templates/blog-post-body.php, assets/journal.js): the article
+   beside a sticky right-hand column, like the sticky panels on the service
+   pages. The column holds "On this page" (the 8-Week page's week navigator:
+   numbered steps, the one being read lit, a line filling beside them) and the
+   consultation card from Admin → Sidebar on a mint tint. Phones stack it.
+   ========================================================================== */
+.h10.blog-page .jp-body{padding:clamp(40px,5vw,64px) 0 clamp(80px,9vw,120px)}
+.h10.blog-page .jp-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(40px,5.5vw,80px);align-items:start;max-width:1180px}
+.h10.blog-page .jp-article{min-width:0}
+
+/* ---------- the article ---------- */
+.h10.blog-page .jp-prose{max-width:740px;color:#35413a;font-size:17px;line-height:1.8;overflow-wrap:break-word}
+.h10.blog-page .jp-prose>:first-child{margin-top:0}
+.h10.blog-page .jp-prose>p:first-child{font-size:1.16em;line-height:1.7;color:var(--ink-2)}
+.h10.blog-page .jp-prose p{margin:0 0 1.25em}
+.h10.blog-page .jp-prose h2,.h10.blog-page .jp-prose h3,.h10.blog-page .jp-prose h4{color:#151a18;font-weight:700;letter-spacing:-.025em;line-height:1.22;text-wrap:balance}
+.h10.blog-page .jp-prose h2{margin:2.1em 0 .65em;font-size:clamp(26px,2.5vw,32px)}
+.h10.blog-page .jp-prose h3{margin:1.8em 0 .55em;font-size:clamp(20px,1.9vw,23px)}
+.h10.blog-page .jp-prose h4{margin:1.6em 0 .5em;font-size:18px}
+.h10.blog-page .jp-prose a{color:#08784a;font-weight:600;text-decoration:underline;text-decoration-color:rgba(8,120,74,.35);text-decoration-thickness:1.5px;text-underline-offset:3px;transition:text-decoration-color .2s}
+.h10.blog-page .jp-prose a:hover{text-decoration-color:currentColor}
+.h10.blog-page .jp-prose strong,.h10.blog-page .jp-prose b{color:#151a18;font-weight:700}
+.h10.blog-page .jp-prose ul,.h10.blog-page .jp-prose ol{margin:0 0 1.4em;padding:0}
+.h10.blog-page .jp-prose li{position:relative;margin:.55em 0;padding-left:30px}
+.h10.blog-page .jp-prose ul>li::before{content:"";position:absolute;left:9px;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(50,180,111,.16)}
+.h10.blog-page .jp-prose ol{counter-reset:jp}
+.h10.blog-page .jp-prose ol>li{counter-increment:jp}
+.h10.blog-page .jp-prose ol>li::before{content:counter(jp);position:absolute;left:0;top:.2em;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--t-mint);color:var(--green-700);font-size:.72rem;font-weight:800;line-height:1}
+.h10.blog-page .jp-prose li>ul,.h10.blog-page .jp-prose li>ol{margin:.4em 0 0}
+.h10.blog-page .jp-prose blockquote{margin:1.8em 0;padding:22px 26px;border-left:3px solid var(--green);border-radius:0 18px 18px 0;background:#f3faf6;color:#1f3a2c;font-size:1.12em;font-weight:600;line-height:1.6}
+.h10.blog-page .jp-prose blockquote p:last-child{margin-bottom:0}
+.h10.blog-page .jp-prose img{display:block;max-width:100%;height:auto;margin:1.8em 0;border-radius:16px}
+.h10.blog-page .jp-prose figure{margin:1.8em 0}
+.h10.blog-page .jp-prose figure img{margin:0}
+.h10.blog-page .jp-prose figcaption{margin-top:10px;color:var(--mut-2);font-size:.82rem;text-align:center}
+.h10.blog-page .jp-prose hr{height:1px;margin:2.4em 0;border:0;background:var(--line)}
+.h10.blog-page .jp-back{display:inline-flex;align-items:center;gap:8px;margin-top:28px;padding-top:24px;border-top:1px solid var(--line);color:#08784a;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.h10.blog-page .jp-back:hover{color:var(--ink)}
+
+/* ---------- the sticky column ---------- */
+.h10.blog-page .jp-aside{position:sticky;top:96px}
+.h10.blog-page .jp-aside__in{display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 120px)}
+.h10.blog-page .jp-kick{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green-700)}
+
+/* On this page: a long list scrolls inside the card, so the column always fits the screen */
+.h10.blog-page .jp-toc{display:flex;flex-direction:column;min-height:0;padding:16px 12px 12px;border-radius:24px;background:#fff;box-shadow:0 0 0 1px rgba(15,58,36,.07),0 30px 60px -44px rgba(15,58,36,.45)}
+.h10.blog-page .jp-toc__head{display:flex;align-items:center;gap:10px;width:100%;padding:2px 8px 12px;text-align:left}
+.h10.blog-page .jp-toc__n{margin-left:auto;color:var(--mut-2);font-size:.72rem;font-weight:600}
+.h10.blog-page .jp-toc__chev{width:7px;height:7px;margin:3px 4px 0 2px;border-right:1.6px solid var(--mut);border-bottom:1.6px solid var(--mut);transform:rotate(-135deg);transition:transform .25s var(--ease)}
+.h10.blog-page .jp-toc.is-shut .jp-toc__head{padding-bottom:2px}
+.h10.blog-page .jp-toc.is-shut .jp-toc__chev{margin:0 4px 3px 2px;transform:rotate(45deg)}
+.h10.blog-page .jp-toc.is-shut .jp-toc__scroll{display:none}
+.h10.blog-page .jp-toc__scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mint-200) transparent}
+.h10.blog-page .jp-toc__list{position:relative;display:flex;flex-direction:column;gap:2px}
+.h10.blog-page .jp-toc__list::before,.h10.blog-page .jp-toc__list::after{content:"";position:absolute;left:22px;top:22px;bottom:22px;width:2px;border-radius:2px;background:var(--line)}
+.h10.blog-page .jp-toc__list::after{background:var(--green-700);transform:scaleY(var(--p,0));transform-origin:top;transition:transform .45s var(--ease)}
+.h10.blog-page .jp-toc__list a{position:relative;display:flex;align-items:flex-start;gap:12px;padding:7px 8px;border-radius:12px;color:var(--mut);font-size:.84rem;font-weight:600;line-height:1.35;transition:background .25s ease,color .25s ease}
+.h10.blog-page .jp-toc__list a>i{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-style:normal;font-size:.75rem;font-weight:800;transition:background .3s ease,color .3s ease,box-shadow .3s ease}
+.h10.blog-page .jp-toc__list a>span{padding-top:6px}
+.h10.blog-page .jp-toc__list a:hover{background:#f5f7f6;color:var(--ink)}
+.h10.blog-page .jp-toc__list a.is-done>i{background:var(--t-mint);color:var(--green-700);box-shadow:inset 0 0 0 2px var(--mint-200)}
+.h10.blog-page .jp-toc__list a.is-on{background:var(--t-mint);color:var(--ink)}
+.h10.blog-page .jp-toc__list a.is-on>i{background:var(--green-700);color:#fff;box-shadow:0 0 0 4px #fff}
+
+/* the consultation card (Admin → Sidebar) */
+.h10.blog-page .jp-cta{flex:none;padding:22px;border-radius:24px;background:radial-gradient(rgba(15,58,36,.07) 1px,transparent 1.4px) 0 0/18px 18px,var(--t-mint)}
+.h10.blog-page .jp-cta__img{display:block;width:100%;aspect-ratio:16/9;margin-bottom:16px;border-radius:16px;object-fit:cover}
+.h10.blog-page .jp-cta__pill{--eb:#14613a;margin-bottom:12px} /* the site's section eyebrow (home10.css), in green */
+.h10.blog-page .jp-cta__h{margin-bottom:8px;color:#151a18;font-size:1.32rem;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.h10.blog-page .jp-cta p{margin-bottom:18px;color:var(--t-ink);font-size:.9rem;line-height:1.6}
+.h10.blog-page .jp-cta .h10-btn{width:100%;min-height:48px;padding:0 20px;font-size:.9rem}
+
+/* ---------- keep reading ---------- */
+.h10.blog-page .jp-more{padding:clamp(64px,7vw,96px) 0 clamp(80px,9vw,120px);background:#f8faf9}
+.h10.blog-page .jp-more .wrap{max-width:1180px}
+.h10.blog-page .jp-more .journal-count{color:var(--ink-2);background:#fff;transition:border-color .2s,color .2s}
+.h10.blog-page .jp-more .journal-count:hover{border-color:#b6d9c4;color:#08784a}
+
+/* up to 1360px the column sits over the WhatsApp button's corner: end it above the button */
+@media (max-width:1360px){
+  .h10.blog-page .jp-aside__in{max-height:calc(100vh - 190px)}
+}
+/* ---------- tablets and phones: the column breaks up around the article ---------- */
+@media (max-width:960px){
+  .h10.blog-page .jp-layout{grid-template-columns:minmax(0,1fr);gap:24px}
+  .h10.blog-page .jp-aside,.h10.blog-page .jp-aside__in{display:contents}
+  .h10.blog-page .jp-toc{order:-1}
+  .h10.blog-page .jp-cta{order:1;margin-top:16px}
+}
+@media (max-width:600px){
+  .h10.blog-page .jp-body{padding-top:28px}
+  .h10.blog-page .jp-prose{font-size:16px}
+  .h10.blog-page .jp-prose blockquote{padding:18px 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .h10.blog-page .jp-toc__list::after,.h10.blog-page .jp-toc__list a,.h10.blog-page .jp-toc__list a>i,.h10.blog-page .jp-toc__chev{transition:none}
+}

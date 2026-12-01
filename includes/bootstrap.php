@@ -378,12 +378,12 @@ function get_case_studies_by_service(PDO $pdo, string $serviceName, int $limit =
     return array_slice($matches, 0, max(1, $limit));
 }
 
-/** Recent published blog posts for the sticky sidebar shown on blog post and case study pages. */
+/** Recent published blog posts: the "Keep reading" cards under a blog post, and the case study sidebar. */
 function get_recent_blog_posts(PDO $pdo, int $excludeId = 0, int $limit = 4): array
 {
     $limit = max(1, $limit);
     $stmt = $pdo->prepare(
-        "SELECT id, title, slug, excerpt FROM blogs WHERE status = 'published' AND id <> ? ORDER BY created_at DESC LIMIT $limit"
+        "SELECT id, title, slug, excerpt, featured_image, featured_image_alt, created_at FROM blogs WHERE status = 'published' AND id <> ? ORDER BY created_at DESC LIMIT $limit"
     );
     $stmt->execute([$excludeId]);
     return $stmt->fetchAll();

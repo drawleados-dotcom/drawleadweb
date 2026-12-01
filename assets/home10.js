@@ -258,14 +258,14 @@
   }
 
   /* ---------- scroll-linked state (one rAF-throttled handler) ---------- */
-  const bar = $('.progress');
+  const bar = $('.progress'); // not on the blog list or the legal pages
   const flowNear = flow ? near(flow) : null;
   let ticking = false;
   const onScroll = () => {
     ticking = false;
     const y = scrollY, vh = innerHeight;
     const max = document.documentElement.scrollHeight - vh;
-    bar.style.setProperty('--sp', max > 0 ? (y / max).toFixed(4) : 0);
+    if (bar) bar.style.setProperty('--sp', max > 0 ? (y / max).toFixed(4) : 0);
     if (flow && flowNear.on) {
       const r = flow.getBoundingClientRect();
       const p = clamp((vh * 0.72 - r.top) / (r.height * 0.75));
