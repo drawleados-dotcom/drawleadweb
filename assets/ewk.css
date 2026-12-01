@@ -286,17 +286,7 @@
 .ew .final .lede{margin-top:10px}
 .ew .ew-sign{margin-top:22px;max-width:62ch;font-size:.9rem;color:var(--mut)}
 .ew .ew-sign--b{margin-top:8px;font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#6b7280}
-
-/* the call bar that follows you down the page */
-.ew .ew-bar{position:fixed;left:50%;bottom:18px;z-index:90;display:flex;align-items:center;gap:18px;padding:8px 8px 8px 12px;border-radius:999px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(15,58,36,.08),0 20px 44px -18px rgba(15,58,36,.45);transform:translate(-50%,140%);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s}
-.ew .ew-bar.is-on{transform:translate(-50%,0);visibility:visible;transition:transform .5s var(--ease),visibility 0s}
-.ew .ew-bar__t{display:flex;align-items:center;gap:10px;font-size:.8rem;line-height:1.25}
-.ew .ew-bar__t>i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--t-mint);color:var(--deep)}
-.ew .ew-bar__t b{display:block;font-size:.84rem}
-.ew .ew-bar__t small{display:block;color:var(--mut);font-size:.72rem}
-.ew .ew-bar__btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#111312;color:#fff;font-size:.84rem;font-weight:700;white-space:nowrap;transition:background .25s ease}
-.ew .ew-bar__btn:hover{background:#000}
-.ew .ew-bar__btn .ic{width:16px;height:16px}
+/* the call bar that follows you down the page is site-wide now: assets/cta-bar.css */
 
 /* ---------- responsive ---------- */
 @media (max-width:1180px){
@@ -344,13 +334,10 @@
   .ew .ew-qa__it summary{grid-template-columns:minmax(0,1fr) 34px}
   .ew .ew-qa__n{display:none}
   .ew .ew-qa__it p{padding:0 20px 20px}
-  .ew .ew-bar{left:12px;right:84px;bottom:14px;transform:translateY(140%);justify-content:space-between}
-  .ew .ew-bar.is-on{transform:none}
-  .ew .ew-bar__t small{display:none}
 }
 
 /* ---------- reduced motion: everything in place, nothing moves ---------- */
 @media (prefers-reduced-motion:reduce){
   .ew .ew-float,.ew .ew-sprawl__t,.ew .ew-bus__line>i{animation:none}
-  .ew .ew-cal__w,.ew .ew-cal__w i,.ew .ew-cal__bar i,.ew .ew-mod,.ew .ew-ind,.ew .ew-bar,.ew .ew-ready__bar i{transition:none}
+  .ew .ew-cal__w,.ew .ew-cal__w i,.ew .ew-cal__bar i,.ew .ew-mod,.ew .ew-ind,.ew .ew-ready__bar i{transition:none}
 }

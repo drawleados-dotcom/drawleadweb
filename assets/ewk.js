@@ -1,7 +1,7 @@
 /* 8-Week Program page (templates/eight-week-program-body.php), after home10.js.
    home10.js already runs the scroll reveals (adding .is-in, which ticks the
    hero calendar through to go-live), the heading word reveal and the progress
-   bar. This adds four things; each is optional, and the page reads in full
+   bar. This adds three things; each is optional, and the page reads in full
    without it. */
 (function () {
   'use strict';
@@ -63,17 +63,7 @@
     update();
   }
 
-  /* ---------- the call bar: shown once the hero is passed, hidden again over the close ---------- */
-  var bar = $('[data-ew-bar]');
-  var hero = $('.ew-hero');
-  var close = $('.ew .final');
-  if (bar && hero) {
-    jobs.push(function () {
-      var past = hero.getBoundingClientRect().bottom < 0;
-      var atEnd = close && close.getBoundingClientRect().top < window.innerHeight;
-      bar.classList.toggle('is-on', past && !atEnd);
-    });
-  }
+  /* (the call bar that followed the reader down this page is site-wide now: assets/cta-bar.js) */
 
   /* ---------- 06 the module cards lean toward the pointer, like the home page's ---------- */
   if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {

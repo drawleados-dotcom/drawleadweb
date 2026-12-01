@@ -8,8 +8,9 @@
  * with Home and the service pages. What is particular to this page is
  * /assets/ewk.css (everything under .ew) and /assets/ewk.js. Each section has
  * its own layout, and the page is built to convert: one clear next step in
- * every section, a call bar that follows you down the page, a readiness check
- * and the questions people ask before they book.
+ * every section, a call bar that follows you down the page (now on every page:
+ * partials/cta-bar.php, from layout-end.php), a readiness check and the
+ * questions people ask before they book.
  *
  *   01 hero          the promise beside an 8-week calendar ticking to go-live
  *   02 problem       the tools you already pay for, none of them connected;
@@ -471,12 +472,6 @@ $ewFaq = [
   </div>
 </section>
 </main>
-
-<!-- a call bar that follows you down the page, hidden over the hero and the close -->
-<div class="ew-bar" data-ew-bar role="complementary" aria-label="Book a strategy call">
-  <span class="ew-bar__t"><i><?= $ewIc('calendar') ?></i><span><b>8-Week Implementation Program</b><small>Start with a business strategy call</small></span></span>
-  <a class="ew-bar__btn" href="/book" data-book><span>Book My Call</span><?= $ewIc('arrow') ?></a>
-</div>
 
 <footer class="foot">
   <?php $signClass = 'wrap'; include __DIR__ . '/partials/footer-signoff.php'; ?>

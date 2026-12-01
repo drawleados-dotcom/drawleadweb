@@ -34,6 +34,8 @@ document.querySelectorAll('.rv, .ind-card').forEach(el=>obs.observe(el));
 
 <?php include __DIR__ . '/partials/site-popup.php'; ?>
 <script src="<?= asset_url('/assets/site-popup.js') ?>"></script>
+
+<?php if (empty($bookingPageMinimal)) include __DIR__ . '/partials/cta-bar.php'; // the bottom call bar, not on /book ?>
 <?php endif; ?>
 </body>
 </html>

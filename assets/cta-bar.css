@@ -1,0 +1,43 @@
+/* ==========================================================================
+   The call bar (templates/partials/cta-bar.php): a pill along the bottom of
+   every public page, shown by assets/cta-bar.js once the hero has scrolled
+   away. It sits outside every page's own wrapper, so it names its own fonts
+   and colours instead of reading a page's tokens. Under the WhatsApp button
+   and panel (z-index 900), the popup (950) and the booking form (1000).
+   ========================================================================== */
+.cta-bar{position:fixed;left:50%;bottom:18px;z-index:90;display:flex;align-items:center;gap:18px;max-width:calc(100% - 24px);padding:8px 8px 8px 12px;border-radius:999px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(15,58,36,.08),0 20px 44px -18px rgba(15,58,36,.45);color:#0b0d0c;font-family:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;transform:translate(-50%,140%);visibility:hidden;transition:transform .5s cubic-bezier(.22,.8,.24,1),visibility 0s .5s}
+.cta-bar.is-on{transform:translate(-50%,0);visibility:visible;transition:transform .5s cubic-bezier(.22,.8,.24,1),visibility 0s}
+.cta-bar svg{display:block;flex:none}
+.cta-bar__t{display:flex;align-items:center;gap:10px;min-width:0;color:inherit;font-size:.8rem;line-height:1.25;text-decoration:none}
+.cta-bar__t>i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--t-mint,#DAF1E5);color:#1d7a49;transition:background .25s ease}
+.cta-bar__t>i svg{width:18px;height:18px}
+.cta-bar__t b{display:block;font-size:.84rem;font-weight:700}
+.cta-bar__t small{display:block;color:#5f6b66;font-size:.72rem}
+a.cta-bar__t:hover b{color:#1d7a49}
+a.cta-bar__t:hover>i{background:#cfeedd}
+.cta-bar__btn{display:inline-flex;align-items:center;gap:8px;flex:none;padding:11px 18px;border-radius:999px;background:#111312;color:#fff;font-size:.84rem;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap;transition:background .25s ease}
+.cta-bar__btn:hover{background:#000;color:#fff}
+.cta-bar__btn svg{width:16px;height:16px}
+.cta-bar :focus-visible{outline:3px solid #32B46F;outline-offset:3px;border-radius:999px}
+
+/* phones: from the left edge to just short of the WhatsApp button */
+@media (max-width:640px){
+  .cta-bar{left:12px;right:84px;bottom:14px;max-width:none;justify-content:space-between;gap:10px;transform:translateY(140%)}
+  .cta-bar.is-on{transform:none}
+  .cta-bar__t small,.cta-bar__long{display:none}
+}
+@media (max-width:420px){
+  .cta-bar{padding-left:16px}
+  .cta-bar__t>i{display:none}
+  .cta-bar__t b{white-space:nowrap}
+}
+@media (max-width:360px){
+  .cta-bar__t b{font-size:.78rem}
+  .cta-bar__btn{padding:10px 14px;font-size:.8rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .cta-bar,.cta-bar.is-on{transition:none}
+}
+@media print{
+  .cta-bar{display:none}
+}

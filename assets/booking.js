@@ -42,7 +42,9 @@
     var text = (el.textContent || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 120);
     var popup = el.closest('#site-popup');
     if (popup) return 'Popup: ' + (popup.dataset.popupName || 'Popup') + (text ? ' (' + text + ')' : '');
-    var where = el.closest('nav, header') ? 'Menu'
+    var named = el.closest('[data-book-where]'); // e.g. the call bar, partials/cta-bar.php
+    var where = named ? named.getAttribute('data-book-where')
+      : el.closest('nav, header') ? 'Menu'
       : el.closest('footer') ? 'Footer'
       : el.closest('.post-sidebar') ? 'Blog sidebar'
       : 'Button';
