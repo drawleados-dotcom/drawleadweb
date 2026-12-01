@@ -259,6 +259,11 @@ function os_leads_payload(PDO $pdo, string $type, int $id): ?array
             $notes[] = 'Opened from: ' . $src['trigger_label'];
         }
     }
+    require_once __DIR__ . '/qr-campaigns.php';
+    if ($qr = qr_lead_info($pdo, $type, $id)) { // Admin → QR Campaigns
+        $notes[] = 'QR code: ' . $qr['campaign'] . ' · ' . $qr['placement']
+            . ' (scanned ' . date('M j, Y g:i A', strtotime((string) $qr['scanned_at'])) . ' IST)';
+    }
     if ($answers) {
         $notes[] = '';
         foreach ($answers as [$q, $a]) {

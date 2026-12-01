@@ -176,6 +176,11 @@ function site_stats_record(PDO $pdo, $d): void
     if ($visitor === '' || $session === '' || $path === '' || $path[0] !== '/') {
         return;
     }
+    // The page a QR code scan landed on: tie the scan to this visitor (Admin → QR Campaigns).
+    if (!empty($d['q'])) {
+        require_once __DIR__ . '/qr-campaigns.php';
+        qr_link_visitor($pdo, $d['q'], $visitor);
+    }
     $entry = !empty($d['e']);
     $channel = '';
     $refHost = '';

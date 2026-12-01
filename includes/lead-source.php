@@ -14,7 +14,7 @@ const LEAD_SOURCE_CHANNELS = [
     'Google Ads', 'Google Search', 'Google Business Profile',
     'Meta Ads', 'Facebook', 'Instagram',
     'LinkedIn Ads', 'LinkedIn', 'YouTube', 'X (Twitter)', 'Other Social',
-    'WhatsApp', 'Email', 'Microsoft Ads', 'Bing Search', 'Other Search',
+    'WhatsApp', 'Email', 'QR & Offline', 'Microsoft Ads', 'Bing Search', 'Other Search',
     'AI Chat', 'Other Campaign', 'Referral', 'Direct',
 ];
 
@@ -125,6 +125,11 @@ function lead_source_classify(array $t): array
         return ['LinkedIn Ads', $t['utm_campaign'] ?: $detail];
     }
 
+    // QR codes and print (Admin → QR Campaigns tags its links utm_medium=qr / offline / print).
+    if (preg_match('/^(qr|qr[-_ ]?code|qrcode|offline|print)$/', $med)) {
+        return ['QR & Offline', $t['utm_campaign'] ?: $detail];
+    }
+
     if (preg_match('/^(gmb|gbp)$/', $med) || preg_match('/^(gmb|gbp|google_?business|google_?my_?business|business\.google)/', $src)) {
         return ['Google Business Profile', $detail];
     }
@@ -229,6 +234,12 @@ function lead_source_save(PDO $pdo, string $leadType, int $leadId, $source): voi
         ]);
     } catch (Throwable $e) {
         error_log('lead_source_save: ' . $e->getMessage());
+    }
+
+    // A QR code scanned before sending the form (Admin → QR Campaigns): link the lead to it.
+    if (is_array($source) && !empty($source['qr'])) {
+        require_once __DIR__ . '/qr-campaigns.php';
+        qr_attribute_lead($pdo, $leadType, $leadId, $source['qr']);
     }
 }
 

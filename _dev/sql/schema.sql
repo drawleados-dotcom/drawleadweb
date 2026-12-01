@@ -613,6 +613,74 @@ CREATE TABLE IF NOT EXISTS site_hits (
   KEY idx_session (session_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ── QR Campaigns (includes/qr-campaigns.php, Admin → QR Campaigns) ──
+-- Campaigns, their QR codes (one per placement), each scan, and the leads
+-- linked to a scan. The app also creates these tables by itself the first
+-- time Admin → QR Campaigns opens. No IP addresses are stored.
+
+CREATE TABLE IF NOT EXISTS qr_campaigns (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  name          VARCHAR(190) NOT NULL,
+  destination   VARCHAR(500) NOT NULL DEFAULT '/',
+  utm_source    VARCHAR(100) NOT NULL DEFAULT '',
+  utm_medium    VARCHAR(100) NOT NULL DEFAULT '',
+  utm_campaign  VARCHAR(100) NOT NULL DEFAULT '',
+  notes         TEXT         NULL,
+  is_active     TINYINT(1)   NOT NULL DEFAULT 1,
+  created_by    INT          NULL,
+  created_at    DATETIME     NOT NULL,
+  updated_at    DATETIME     NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS qr_links (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  campaign_id   INT          NOT NULL,
+  code          VARCHAR(16)  NOT NULL,                 -- drawlead.com/q/{code}
+  placement     VARCHAR(100) NOT NULL,                 -- Brochure, Banner … (utm_content)
+  destination   VARCHAR(500) NOT NULL DEFAULT '',      -- '' = the campaign's
+  notes         VARCHAR(500) NOT NULL DEFAULT '',
+  is_active     TINYINT(1)   NOT NULL DEFAULT 1,
+  created_at    DATETIME     NOT NULL,
+  updated_at    DATETIME     NOT NULL,
+  UNIQUE KEY uniq_code (code),
+  KEY idx_campaign (campaign_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS qr_scans (
+  id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  link_id       INT          NOT NULL,
+  campaign_id   INT          NOT NULL,
+  token         CHAR(16)     NOT NULL,                 -- dl_qr=… on the landing page; links a later lead
+  created_at    DATETIME     NOT NULL,                 -- India time
+  day           DATE         NOT NULL,
+  visitor_hash  CHAR(16)     NOT NULL DEFAULT '',      -- daily keyed hash of IP + browser, never the IP
+  visitor_id    CHAR(16)     NOT NULL DEFAULT '',      -- analytics id from assets/pulse.js, when reported
+  device        VARCHAR(10)  NOT NULL DEFAULT '',
+  browser       VARCHAR(30)  NOT NULL DEFAULT '',
+  os            VARCHAR(30)  NOT NULL DEFAULT '',
+  referrer      VARCHAR(300) NOT NULL DEFAULT '',      -- without its query string
+  is_bot        TINYINT(1)   NOT NULL DEFAULT 0,       -- link previews, crawlers: left out of reports
+  UNIQUE KEY uniq_token (token),
+  KEY idx_link_day (link_id, day),
+  KEY idx_campaign_day (campaign_id, day),
+  KEY idx_day (day),
+  KEY idx_visitor (visitor_hash, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS qr_leads (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  lead_type     VARCHAR(20)  NOT NULL,                 -- booking | whatsapp
+  lead_id       INT          NOT NULL,
+  link_id       INT          NOT NULL,
+  campaign_id   INT          NOT NULL,
+  scan_id       BIGINT UNSIGNED NOT NULL,
+  scanned_at    DATETIME     NOT NULL,
+  created_at    DATETIME     NOT NULL,
+  UNIQUE KEY uniq_lead (lead_type, lead_id),
+  KEY idx_link (link_id),
+  KEY idx_campaign (campaign_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- No default user is created here on purpose — the first time you open
 -- /admin/login.php with an empty `users` table, it redirects to
 -- /admin/signup.php so you can create the first admin account yourself.

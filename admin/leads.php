@@ -5,6 +5,7 @@
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/os-leads.php';
+require_once __DIR__ . '/../includes/qr-campaigns.php';
 require_admin();
 // Once this page is out: send the OS any leads it's missing (automatic catch-up).
 register_shutdown_function('os_leads_catch_up_after_response', $pdo);
@@ -12,6 +13,8 @@ register_shutdown_function('os_leads_catch_up_after_response', $pdo);
 $hasSources = migration_table_exists($pdo, 'lead_sources');
 $hasBookings = migration_table_exists($pdo, 'bookings');
 $hasWhatsapp = migration_table_exists($pdo, 'whatsapp_leads');
+// Admin → QR Campaigns links leads to the QR code their sender scanned (qr_leads; the tables create themselves).
+$hasQr = migration_table_exists($pdo, 'qr_leads');
 
 // ── Drawlead OS connection (POST): save + test, test, send all, disconnect ──
 // See includes/os-leads.php. Each action leaves a one-time message in the
@@ -98,6 +101,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
             if ($hasSources) {
                 $pdo->prepare('DELETE FROM lead_sources WHERE lead_type = ? AND lead_id = ?')->execute([$delType, $delId]);
             }
+            if ($hasQr) {
+                $pdo->prepare('DELETE FROM qr_leads WHERE lead_type = ? AND lead_id = ?')->execute([$delType, $delId]);
+            }
             $pdo->commit();
             $delOk = true;
         } catch (Throwable $e) {
@@ -120,6 +126,13 @@ $fQuery = is_string($_GET['q'] ?? null) ? trim(mb_substr($_GET['q'], 0, 100)) : 
 $validDate = fn ($d) => is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) ? $d : '';
 $fFrom = $validDate($_GET['from'] ?? '');
 $fTo = $validDate($_GET['to'] ?? '');
+// QR filters (links from Admin → QR Campaigns): a campaign id or 'any', one QR code, or a placement name.
+$fQr = ($_GET['qr'] ?? '') === 'any' ? 'any' : ((int) ($_GET['qr'] ?? 0) > 0 ? (string) (int) $_GET['qr'] : '');
+$fQrLink = max(0, (int) ($_GET['qr_link'] ?? 0));
+$fQrPlacement = is_string($_GET['qr_placement'] ?? null) ? trim(mb_substr($_GET['qr_placement'], 0, 100)) : '';
+if (!$hasQr) {
+    [$fQr, $fQrLink, $fQrPlacement] = ['', 0, ''];
+}
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $perPage = 50;
 
@@ -133,6 +146,13 @@ $lsCols = $hasSources
        NULL AS first_channel, NULL AS first_detail, NULL AS first_landing_page, NULL AS first_referrer, NULL AS first_utm_campaign, NULL AS first_seen_at, NULL AS device";
 $join = fn (string $type, string $alias) => $hasSources
     ? "LEFT JOIN lead_sources ls ON ls.lead_type = '$type' AND ls.lead_id = $alias.id"
+    : '';
+$qrCols = $hasQr
+    ? 'qc.name AS qr_campaign, qk.placement AS qr_placement, qk.code AS qr_code, ql.campaign_id AS qr_campaign_id, ql.link_id AS qr_link_id, ql.scanned_at AS qr_scanned_at'
+    : 'NULL AS qr_campaign, NULL AS qr_placement, NULL AS qr_code, NULL AS qr_campaign_id, NULL AS qr_link_id, NULL AS qr_scanned_at';
+$qrJoin = fn (string $type, string $alias) => $hasQr
+    ? " LEFT JOIN qr_leads ql ON ql.lead_type = '$type' AND ql.lead_id = $alias.id"
+      . ' LEFT JOIN qr_links qk ON qk.id = ql.link_id LEFT JOIN qr_campaigns qc ON qc.id = ql.campaign_id'
     : '';
 
 // The form and date filters go inside each half of the UNION, on the real
@@ -156,25 +176,39 @@ $unionParams = [];
 if ($hasBookings && $fForm !== 'whatsapp') {
     [$w, $p] = $dateWhere('b');
     $parts[] = "SELECT 'booking' AS lead_type, b.id AS lead_id, b.created_at, b.name, b.email, '' AS phone,
-                       b.form_data AS payload, b.booking_date, b.booking_time, b.status, $lsCols
-                FROM bookings b " . $join('booking', 'b') . $w;
+                       b.form_data AS payload, b.booking_date, b.booking_time, b.status, $lsCols, $qrCols
+                FROM bookings b " . $join('booking', 'b') . $qrJoin('booking', 'b') . $w;
     array_push($unionParams, ...$p);
 }
 if ($hasWhatsapp && $fForm !== 'booking') {
     [$w, $p] = $dateWhere('w');
     $parts[] = "SELECT 'whatsapp' AS lead_type, w.id AS lead_id, w.created_at, '' AS name, '' AS email, w.phone,
-                       w.answers AS payload, NULL AS booking_date, NULL AS booking_time, NULL AS status, $lsCols
-                FROM whatsapp_leads w " . $join('whatsapp', 'w') . $w;
+                       w.answers AS payload, NULL AS booking_date, NULL AS booking_time, NULL AS status, $lsCols, $qrCols
+                FROM whatsapp_leads w " . $join('whatsapp', 'w') . $qrJoin('whatsapp', 'w') . $w;
     array_push($unionParams, ...$p);
 }
 
 /** WHERE clause + params for the current filters; $withChannel = false leaves the source filter out (for the per-source counts). */
-$buildWhere = function (bool $withChannel) use ($fChannel, $fQuery, $unionParams): array {
+$buildWhere = function (bool $withChannel) use ($fChannel, $fQuery, $unionParams, $fQr, $fQrLink, $fQrPlacement): array {
     $where = [];
     $params = $unionParams; // the UNION's own placeholders come first in the SQL
     if ($withChannel && $fChannel !== '') {
         $where[] = 'l.channel = ?';
         $params[] = $fChannel;
+    }
+    if ($fQr === 'any') {
+        $where[] = 'l.qr_campaign_id IS NOT NULL';
+    } elseif ($fQr !== '') {
+        $where[] = 'l.qr_campaign_id = ?';
+        $params[] = (int) $fQr;
+    }
+    if ($fQrLink > 0) {
+        $where[] = 'l.qr_link_id = ?';
+        $params[] = $fQrLink;
+    }
+    if ($fQrPlacement !== '') {
+        $where[] = 'l.qr_placement = ?';
+        $params[] = $fQrPlacement;
     }
     if ($fQuery !== '') {
         $like = '%' . addcslashes($fQuery, '%_\\') . '%';
@@ -294,7 +328,7 @@ if ($isExport) {
     fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel reads it right
     fputcsv($out, ['Received', 'Form', 'Name', 'Email', 'Phone', 'Source', 'Source detail', 'Sent from page', 'Opened from',
         'Landing page', 'Referrer', 'UTM source', 'UTM medium', 'UTM campaign', 'UTM term', 'UTM content', 'Ad click',
-        'Device', 'First source', 'First landing page', 'First visit', 'Appointment', 'Answers']);
+        'Device', 'First source', 'First landing page', 'First visit', 'QR campaign', 'QR placement', 'QR scanned', 'Appointment', 'Answers']);
     foreach ($leads as $l) {
         $v = lead_view($l, $fieldLabels, $phoneKeys);
         $answers = implode(' | ', array_map(fn ($a) => $a[0] . ': ' . $a[1], $v['answers']));
@@ -304,7 +338,8 @@ if ($isExport) {
             $l['channel'], $l['source_detail'], $l['page_url'], $l['trigger_label'],
             $l['landing_page'], $l['referrer'], $l['utm_source'], $l['utm_medium'], $l['utm_campaign'], $l['utm_term'], $l['utm_content'],
             $l['click_id'] ? lead_click_label($l['click_id']) : '',
-            $l['device'], $l['first_channel'], $l['first_landing_page'], $l['first_seen_at'], $appt, $answers,
+            $l['device'], $l['first_channel'], $l['first_landing_page'], $l['first_seen_at'],
+            $l['qr_campaign'], $l['qr_placement'], $l['qr_scanned_at'], $appt, $answers,
         ]));
     }
     fclose($out);
@@ -320,6 +355,7 @@ function lead_channel_color(string $c): string
         in_array($c, ['Facebook', 'Instagram', 'LinkedIn', 'YouTube', 'X (Twitter)', 'Other Social'], true) => '#9333ea',
         $c === 'WhatsApp' => '#16a34a',
         $c === 'Email' => '#0891b2',
+        $c === 'QR & Offline' => '#4f46e5',
         $c === 'AI Chat' => '#db2777',
         in_array($c, ['Referral', 'Other Campaign'], true) => '#0d9488',
         $c === 'Direct' => '#475569',
@@ -330,7 +366,7 @@ function lead_channel_color(string $c): string
 /** Current filters as a query string, with some keys changed. */
 function leads_url(array $changes = []): string
 {
-    $q = array_merge(array_intersect_key($_GET, array_flip(['source', 'form', 'q', 'from', 'to'])), $changes);
+    $q = array_merge(array_intersect_key($_GET, array_flip(['source', 'form', 'q', 'from', 'to', 'qr', 'qr_link', 'qr_placement'])), $changes);
     $q = array_filter($q, fn ($v) => $v !== '' && $v !== null);
     return 'leads.php' . ($q ? '?' . http_build_query($q) : '');
 }
@@ -352,6 +388,18 @@ foreach ($byChannel as $c => $n) {
         $topChannel = $c;
         break;
     }
+}
+
+// QR campaigns for the filter, and a label for a QR code / placement filter set from Admin → QR Campaigns.
+$qrCampaignOptions = $hasQr ? $pdo->query('SELECT id, name FROM qr_campaigns ORDER BY created_at DESC, id DESC')->fetchAll() : [];
+$qrFilterLabel = '';
+if ($fQrLink > 0) {
+    $st = $pdo->prepare('SELECT l.placement, c.name FROM qr_links l JOIN qr_campaigns c ON c.id = l.campaign_id WHERE l.id = ?');
+    $st->execute([$fQrLink]);
+    $qrRow = $st->fetch();
+    $qrFilterLabel = $qrRow ? $qrRow['name'] . ' · ' . $qrRow['placement'] : 'a QR code that no longer exists';
+} elseif ($fQrPlacement !== '') {
+    $qrFilterLabel = 'placement “' . $fQrPlacement . '”';
 }
 
 $pageTitle = 'Lead Source';
@@ -468,7 +516,9 @@ $osWhen = fn (string $dt): string => $dt !== '' ? date('M j, Y g:i A', strtotime
 </div>
 
 <div class="card">
-  <form method="get" class="ls-filters">
+  <form method="get" class="ls-filters<?= $qrCampaignOptions ? ' has-qr' : '' ?>">
+    <?php if ($fQrLink > 0): ?><input type="hidden" name="qr_link" value="<?= $fQrLink ?>"><?php endif; ?>
+    <?php if ($fQrPlacement !== ''): ?><input type="hidden" name="qr_placement" value="<?= h($fQrPlacement) ?>"><?php endif; ?>
     <div class="field">
       <label for="ls-q">Search</label>
       <input type="search" id="ls-q" name="q" value="<?= h($fQuery) ?>" placeholder="Name, email, phone, campaign…">
@@ -490,6 +540,18 @@ $osWhen = fn (string $dt): string => $dt !== '' ? date('M j, Y g:i A', strtotime
         <option value="whatsapp" <?= $fForm === 'whatsapp' ? 'selected' : '' ?>>WhatsApp chat</option>
       </select>
     </div>
+    <?php if ($qrCampaignOptions): ?>
+    <div class="field">
+      <label for="ls-qr">QR campaign</label>
+      <select id="ls-qr" name="qr">
+        <option value="">All leads</option>
+        <option value="any" <?= $fQr === 'any' ? 'selected' : '' ?>>Any QR code</option>
+        <?php foreach ($qrCampaignOptions as $qc): ?>
+        <option value="<?= (int) $qc['id'] ?>" <?= $fQr === (string) (int) $qc['id'] ? 'selected' : '' ?>><?= h((string) $qc['name']) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </div>
+    <?php endif; ?>
     <div class="field">
       <label for="ls-from">From</label>
       <input type="date" id="ls-from" name="from" value="<?= h($fFrom) ?>">
@@ -500,9 +562,12 @@ $osWhen = fn (string $dt): string => $dt !== '' ? date('M j, Y g:i A', strtotime
     </div>
     <div class="ls-filter-actions">
       <button type="submit" class="btn btn-primary btn-sm">Apply</button>
-      <?php if ($fChannel || $fForm || $fQuery || $fFrom || $fTo): ?><a class="btn btn-ghost btn-sm" href="leads.php">Clear</a><?php endif; ?>
+      <?php if ($fChannel || $fForm || $fQuery || $fFrom || $fTo || $fQr || $fQrLink || $fQrPlacement): ?><a class="btn btn-ghost btn-sm" href="leads.php">Clear</a><?php endif; ?>
     </div>
   </form>
+  <?php if ($qrFilterLabel !== ''): ?>
+  <div class="ls-qr-filter">Only leads from the QR code for <b><?= h($qrFilterLabel) ?></b>. <a href="<?= h(leads_url(['qr_link' => null, 'qr_placement' => null, 'page' => null])) ?>">Show all</a></div>
+  <?php endif; ?>
   <div class="ls-presets">
     <?php foreach ($presets as $label => [$from, $to]):
       $on = $fFrom === $from && $fTo === $to; ?>
@@ -552,6 +617,9 @@ $osWhen = fn (string $dt): string => $dt !== '' ? date('M j, Y g:i A', strtotime
           <?php if ($recorded && ($l['utm_campaign'] || $l['source_detail'])): ?>
             <div class="t-sub ls-clip"><?= $l['utm_campaign'] ? 'Campaign: ' . h($l['utm_campaign']) : h($l['source_detail']) ?></div>
           <?php endif; ?>
+          <?php if ($l['qr_campaign_id']): ?>
+            <div class="t-sub ls-clip ls-qr" title="<?= h('Scanned a QR code: ' . $l['qr_campaign'] . ' · ' . $l['qr_placement']) ?>">QR: <a class="ls-link" href="campaign-edit.php?id=<?= (int) $l['qr_campaign_id'] ?>#qr-<?= (int) $l['qr_link_id'] ?>"><?= h($l['qr_campaign'] . ' · ' . $l['qr_placement']) ?></a></div>
+          <?php endif; ?>
         </td>
         <td>
           <?php if ($recorded && $l['page_url']): ?>
@@ -585,6 +653,15 @@ $osWhen = fn (string $dt): string => $dt !== '' ? date('M j, Y g:i A', strtotime
                 <?php if ($l['click_id']): ?><dt>Ad click</dt><dd><?= h(lead_click_label($l['click_id'])) ?></dd><?php endif; ?>
                 <?php if ($l['device']): ?><dt>Device</dt><dd><?= h($l['device']) ?></dd><?php endif; ?>
               </dl>
+              <?php if ($l['qr_campaign_id']): ?>
+              <div class="ls-h" style="margin-top:1rem">QR code</div>
+              <dl class="ls-dl">
+                <dt>Campaign</dt><dd><a class="ls-link" href="campaign-edit.php?id=<?= (int) $l['qr_campaign_id'] ?>"><?= h($l['qr_campaign']) ?></a></dd>
+                <dt>Placement</dt><dd><?= h($l['qr_placement']) ?></dd>
+                <dt>Scanned</dt><dd><?= h(date('M j, Y g:i A', strtotime((string) $l['qr_scanned_at']))) ?> (IST)</dd>
+                <dt>Code</dt><dd class="ls-break"><?= h(qr_short_url((string) $l['qr_code'])) ?></dd>
+              </dl>
+              <?php endif; ?>
               <?php if ($l['first_channel'] && ($l['first_channel'] !== $l['channel'] || $l['first_landing_page'] !== $l['landing_page'])): ?>
               <div class="ls-h" style="margin-top:1rem">First visit</div>
               <dl class="ls-dl">
@@ -674,6 +751,11 @@ $osWhen = fn (string $dt): string => $dt !== '' ? date('M j, Y g:i A', strtotime
 .ls-top{font-size:20px;line-height:1.25;padding-top:4px}
 .ls-filters{display:grid;grid-template-columns:2fr 1.3fr 1.1fr 1fr 1fr auto;gap:12px;align-items:end}
 .ls-filters .field{margin-bottom:0}
+.ls-filters.has-qr{grid-template-columns:1.6fr 1.2fr 1fr 1.2fr .9fr .9fr auto}
+.ls-qr{color:#4f46e5}
+.ls-qr .ls-link{font-weight:700}
+.ls-qr-filter{margin-top:.9rem;font-size:12.5px;color:var(--g600);background:#eef0fd;border-radius:8px;padding:8px 12px}
+.ls-qr-filter a{color:#4f46e5;font-weight:700}
 .ls-filter-actions{display:flex;gap:8px;padding-bottom:1px}
 .ls-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:1rem}
 .ls-chip{font-size:11.5px;font-weight:700;color:var(--g500);text-decoration:none;padding:6px 12px;border:1.5px solid var(--border);border-radius:20px}
@@ -707,10 +789,10 @@ $osWhen = fn (string $dt): string => $dt !== '' ? date('M j, Y g:i A', strtotime
 .ls-break{word-break:break-all}
 .ls-pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:1.1rem}
 .access-note code{font-size:11px;background:var(--white);padding:1px 5px;border-radius:4px}
-@media(max-width:1100px){.ls-filters{grid-template-columns:1fr 1fr 1fr}.ls-filter-actions{grid-column:1/-1}}
+@media(max-width:1100px){.ls-filters,.ls-filters.has-qr{grid-template-columns:1fr 1fr 1fr}.ls-filter-actions{grid-column:1/-1}}
 @media(max-width:700px){
   .stat-grid{grid-template-columns:1fr 1fr}
-  .ls-filters{grid-template-columns:1fr 1fr}
+  .ls-filters,.ls-filters.has-qr{grid-template-columns:1fr 1fr}
   .ls-filters .field:first-child{grid-column:1/-1}
   .ls-detail-grid{grid-template-columns:1fr}
   .ls-dl{grid-template-columns:100px 1fr}

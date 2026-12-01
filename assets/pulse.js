@@ -45,6 +45,8 @@
   for (var i = 0; i < CLICK_IDS.length; i++) if (params.get(CLICK_IDS[i])) { click = CLICK_IDS[i]; break; }
   var tz = '';
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
+  // Landing from a QR code: lead-source.js has already taken the token out of the address bar.
+  var qr = (window.DLLeadSource && window.DLLeadSource.qrArrival) || params.get('dl_qr') || '';
 
   var pv = rid();
   send({
@@ -54,7 +56,8 @@
     utm_source: (params.get('utm_source') || '').slice(0, 100),
     utm_medium: (params.get('utm_medium') || '').slice(0, 100),
     utm_campaign: (params.get('utm_campaign') || '').slice(0, 100),
-    click: click, tz: tz, l: (navigator.language || '').slice(0, 20)
+    click: click, tz: tz, l: (navigator.language || '').slice(0, 20),
+    q: /^[a-f0-9]{16}$/.test(qr) ? qr : ''
   });
 
   // seconds the page was actually in view, sent whenever the visitor leaves it

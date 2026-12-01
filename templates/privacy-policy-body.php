@@ -7,13 +7,13 @@
  * (api/booking-submit.php, confirmation email to the visitor), the chat
  * assistant (api/whatsapp-submit.php, stays on the site), the free analysis
  * (includes/analyze.php), how-you-arrived tracking (assets/lead-source.js),
- * Microsoft Clarity and optional Google Analytics (layout-start.php), the
- * session cookie and Google Fonts. Update it when any of those change, and
+ * Microsoft Clarity and optional Google Analytics (layout-start.php), QR code
+ * scans (includes/qr-campaigns.php), the session cookie and Google Fonts. Update it when any of those change, and
  * move $legalUpdated with it.
  */
 $legalTitle = 'Privacy Policy';
 $legalLede = 'How Drawlead collects, uses and protects your personal data when you visit drawlead.com, book a consultation or chat with us.';
-$legalUpdated = '27 November 2026';
+$legalUpdated = '1 December 2026';
 include __DIR__ . '/partials/legal-top.php';
 ?>
     <section id="summary" class="legal-summary">
@@ -44,6 +44,7 @@ include __DIR__ . '/partials/legal-top.php';
       <h3>Information collected automatically</h3>
       <ul>
         <li><strong>How you found us:</strong> the website that referred you, campaign tags in the link you followed (such as utm_source), advertising click identifiers from Google, Microsoft, Meta, LinkedIn or TikTok, and the page you first landed on. This is kept in your browser and reaches us only if you submit a booking or a chat enquiry, so that we know which channels bring enquiries.</li>
+        <li><strong>QR codes:</strong> when you scan one of our QR codes, for example on a brochure, banner or visiting card, we record which code was scanned and when, your type of device, browser and operating system, and the referring page if there is one. We do not store your IP address with these records. To count each visitor once and to stop misuse, we keep a one-way code made from your IP address and browser details that changes every day and cannot be turned back into your IP address. If you then book a consultation or send a chat enquiry, we link it to the QR code you scanned, so that we know which materials bring enquiries. We keep scan records for up to two years.</li>
         <li><strong>How you use the site:</strong> we use Microsoft Clarity, which records how visitors move through our pages, including clicks, scrolling and mouse movement, along with device, browser and approximate location. We may also use Google Analytics to measure visits. We look at these insights to improve the website.</li>
         <li><strong>Technical data:</strong> like every website, our hosting servers log your IP address, browser type, the pages you request and the time of each request, to keep the site secure and running.</li>
       </ul>
@@ -67,7 +68,7 @@ include __DIR__ . '/partials/legal-top.php';
       <p>Cookies are small files a website stores in your browser. We use:</p>
       <ul>
         <li><strong>An essential cookie:</strong> a session cookie that keeps our forms secure and the site working. The site cannot work properly without it.</li>
-        <li><strong>Browser storage:</strong> small records of how you arrived (see above) and whether you have already seen a popup, so that we do not show it again.</li>
+        <li><strong>Browser storage:</strong> small records of how you arrived (see above), including which of our QR codes you scanned, and whether you have already seen a popup, so that we do not show it again.</li>
         <li><strong>Analytics cookies:</strong> set by Microsoft Clarity and, where we use it, Google Analytics, to understand how the site is used.</li>
       </ul>
       <p>You can block or delete cookies in your browser settings. Blocking analytics cookies does not stop the site from working. Our fonts load from Google Fonts, which means your browser connects to Google&rsquo;s servers when you open a page.</p>

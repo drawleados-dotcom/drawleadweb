@@ -72,6 +72,10 @@ $sidebarCollapsed = !empty($sidebarCollapsed);
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
         Lead Source
       </a>
+      <a class="side-link<?= $activeNav === 'qr-campaigns' ? ' active' : '' ?>" href="campaigns.php">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+        QR Campaigns
+      </a>
       <a class="side-link<?= $activeNav === 'calendar' ? ' active' : '' ?>" href="calendar.php">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         Calendar

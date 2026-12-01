@@ -9,9 +9,16 @@
 //           (the usual "last non-direct" rule). It expires after 90 days.
 // booking.js / whatsapp.js call window.DLLeadSource.get(trigger) when they
 // submit and send the result as `source`. includes/lead-source.php saves it.
+//
+// QR codes (Admin → QR Campaigns): a scan lands here with dl_qr=<token>. The
+// token is kept for 90 days under dl_ls_qr and sent with a lead as
+// `source.qr`, so the lead is linked to the QR code. It is taken out of the
+// address bar straight away, so a shared or bookmarked link doesn't carry it.
 (function () {
   var FIRST_KEY = 'dl_ls_first';
   var LAST_KEY = 'dl_ls_last';
+  var QR_KEY = 'dl_ls_qr';
+  var QR_PARAM = 'dl_qr';
   var MAX_AGE = 90 * 24 * 60 * 60 * 1000;
   var UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
   var CLICK_IDS = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'li_fat_id', 'ttclid'];
@@ -42,7 +49,7 @@
   function cleanLanding() {
     try {
       var u = new URL(location.href);
-      CLICK_IDS.forEach(function (k) { u.searchParams.delete(k); });
+      CLICK_IDS.concat(QR_PARAM).forEach(function (k) { u.searchParams.delete(k); });
       return (u.pathname + u.search).slice(0, 500);
     } catch (e) { return location.pathname; }
   }
@@ -68,7 +75,28 @@
     write(LAST_KEY, touch);
   }
 
+  // A QR code scan: remember its token (the latest scan wins), then tidy the address bar.
+  var qrArrival = '';
+  var qrParam = params.get(QR_PARAM);
+  if (qrParam !== null && qrParam !== undefined) {
+    if (/^[a-f0-9]{16}$/.test(qrParam)) {
+      qrArrival = qrParam;
+      write(QR_KEY, { t: qrParam, ts: Date.now() });
+    }
+    try {
+      var clean = new URL(location.href);
+      clean.searchParams.delete(QR_PARAM);
+      history.replaceState(history.state, '', clean.pathname + clean.search + clean.hash);
+    } catch (e) { /* old browser: the token just stays in the address */ }
+  }
+  function qrScan() {
+    var q = read(QR_KEY);
+    return q && /^[a-f0-9]{16}$/.test(q.t || '') && q.ts && Date.now() - q.ts <= MAX_AGE ? q : null;
+  }
+
   window.DLLeadSource = {
+    // The token when this page view is the landing from a QR scan ('' otherwise); pulse.js sends it once.
+    qrArrival: qrArrival,
     get: function (trigger) {
       return {
         page: (location.pathname + location.search).slice(0, 500),
@@ -76,6 +104,7 @@
         trigger: (trigger || '').slice(0, 190),
         session: read(LAST_KEY) || touch,
         first: read(FIRST_KEY) || touch,
+        qr: qrScan(),
       };
     },
   };

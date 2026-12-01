@@ -10,6 +10,15 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/os-leads.php';
 
+// ── QR codes (Admin → QR Campaigns): /q/{code} records the scan and redirects.
+// First, so a scan costs one lookup and one insert before the visitor moves on.
+// An unknown code carries on below to the 404 page. See includes/qr-campaigns.php. ──
+$qrPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if (strncasecmp($qrPath, '/q/', 3) === 0) {
+    require_once __DIR__ . '/includes/qr-campaigns.php';
+    qr_serve($pdo, substr($qrPath, 3));
+}
+
 // No cron on shared hosting — flip any due scheduled posts to published
 // on every request, so they go live the moment their time arrives.
 publish_due_scheduled_posts($pdo);
