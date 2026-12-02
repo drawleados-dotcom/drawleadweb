@@ -15,7 +15,7 @@ include __DIR__ . '/partials/nav.php';
  <h1 class="sec-h rv" style="max-width:760px">Is your website built to <span class="g">convert</span>?</h1>
  <p class="sec-sub rv" style="max-width:600px">Paste your URL. Get a free CRO scorecard, your likely target audience, and a rebuilt version of your page in a modern, high-converting layout — in under a minute.</p>
 
- <form method="post" action="/analyze" class="az-form-card rv" novalidate>
+ <form method="post" action="/analyze" class="az-form-card rv" novalidate data-track-form="analyze" data-track-label="Website analysis form">
   <?= csrf_field() ?>
   <?php if ($analyzeError !== ''): ?>
   <div class="az-error"><?= h($analyzeError) ?></div>

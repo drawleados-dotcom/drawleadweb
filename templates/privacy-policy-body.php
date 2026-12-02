@@ -7,13 +7,14 @@
  * (api/booking-submit.php, confirmation email to the visitor), the chat
  * assistant (api/whatsapp-submit.php, stays on the site), the free analysis
  * (includes/analyze.php), how-you-arrived tracking (assets/lead-source.js),
- * Microsoft Clarity and optional Google Analytics (layout-start.php), QR code
+ * Microsoft Clarity and optional Google Analytics (layout-start.php), the
+ * built-in statistics and visitor journeys (assets/pulse.js), QR code
  * scans (includes/qr-campaigns.php), the session cookie and Google Fonts. Update it when any of those change, and
  * move $legalUpdated with it.
  */
 $legalTitle = 'Privacy Policy';
 $legalLede = 'How Drawlead collects, uses and protects your personal data when you visit drawlead.com, book a consultation or chat with us.';
-$legalUpdated = '1 December 2026';
+$legalUpdated = '2 December 2026';
 include __DIR__ . '/partials/legal-top.php';
 ?>
     <section id="summary" class="legal-summary">
@@ -45,7 +46,7 @@ include __DIR__ . '/partials/legal-top.php';
       <ul>
         <li><strong>How you found us:</strong> the website that referred you, campaign tags in the link you followed (such as utm_source), advertising click identifiers from Google, Microsoft, Meta, LinkedIn or TikTok, and the page you first landed on. This is kept in your browser and reaches us only if you submit a booking or a chat enquiry, so that we know which channels bring enquiries.</li>
         <li><strong>QR codes:</strong> when you scan one of our QR codes, for example on a brochure, banner or visiting card, we record which code was scanned and when, your type of device, browser and operating system, and the referring page if there is one. We do not store your IP address with these records. To count each visitor once and to stop misuse, we keep a one-way code made from your IP address and browser details that changes every day and cannot be turned back into your IP address. If you then book a consultation or send a chat enquiry, we link it to the QR code you scanned, so that we know which materials bring enquiries. We keep scan records for up to two years.</li>
-        <li><strong>How you use the site:</strong> we use Microsoft Clarity, which records how visitors move through our pages, including clicks, scrolling and mouse movement, along with device, browser and approximate location. We may also use Google Analytics to measure visits. We look at these insights to improve the website.</li>
+        <li><strong>How you use the site:</strong> we use Microsoft Clarity, which records how visitors move through our pages, including clicks, scrolling and mouse movement, along with device, browser and approximate location. We may also use Google Analytics to measure visits. Our own website statistics also record, without cookies and without storing your IP address, the pages you visit and for how long, how far you scroll, how many times you click, which buttons you click, and whether you open, partly fill or send our forms. They never record what you type into a form, only how many of its fields are filled. If you send us an enquiry, we link it to that visit. We look at these insights to improve the website.</li>
         <li><strong>Technical data:</strong> like every website, our hosting servers log your IP address, browser type, the pages you request and the time of each request, to keep the site secure and running.</li>
       </ul>
     </section>
@@ -92,7 +93,7 @@ include __DIR__ . '/partials/legal-top.php';
 
     <section id="how-long-we-keep-it">
       <h2>How long we keep it</h2>
-      <p>We keep enquiry and booking details for as long as we need them to respond to you and, if you become a client, for the length of our working relationship. After that we delete or anonymise them, unless the law requires us to keep certain records, such as invoices, for longer. Analytics data is kept by Microsoft and Google under their own retention settings.</p>
+      <p>We keep enquiry and booking details for as long as we need them to respond to you and, if you become a client, for the length of our working relationship. After that we delete or anonymise them, unless the law requires us to keep certain records, such as invoices, for longer. Our own website statistics are deleted after about 13 months. Analytics data is kept by Microsoft and Google under their own retention settings.</p>
     </section>
 
     <section id="security">

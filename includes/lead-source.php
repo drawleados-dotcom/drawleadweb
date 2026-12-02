@@ -241,6 +241,11 @@ function lead_source_save(PDO $pdo, string $leadType, int $leadId, $source): voi
         require_once __DIR__ . '/qr-campaigns.php';
         qr_attribute_lead($pdo, $leadType, $leadId, $source['qr']);
     }
+    // The visit it was sent from (Admin → Analytics → Visitor journeys).
+    if (is_array($source) && !empty($source['visit'])) {
+        require_once __DIR__ . '/site-stats.php';
+        site_stats_lead_visit($pdo, $leadType, $leadId, $source['visit']);
+    }
 }
 
 /** SQL for the lead_sources table — shared by schema.sql and migration 030. */

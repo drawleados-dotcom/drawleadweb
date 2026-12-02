@@ -1,0 +1,67 @@
+/* Admin → Analytics → Visitor journeys (visitors.php). Shared dashboard pieces
+   (KPI tiles, chips, bars, tooltip) come from campaigns.css. */
+.vj-focus{font-size:12.5px;color:var(--g600);background:#eaf1fe;border-radius:8px;padding:9px 13px;margin-bottom:1rem}
+.vj-focus a{color:#1d5fd6;font-weight:700;margin-left:6px}
+.vj-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) repeat(3,minmax(0,1.1fr));gap:12px;align-items:end}
+.vj-filters .field{margin-bottom:0}
+.vj-filters .field input,.vj-filters .field select{padding:9px 11px;font-size:13px}
+.vj-check{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--g600);padding-bottom:10px;white-space:nowrap}
+.vj-check input{width:16px;height:16px;accent-color:var(--blue)}
+.vj-filters .qc-filter-actions{grid-column:span 2}
+.vj-note{margin:0 0 1.25rem}
+.vj-two{margin-top:0;margin-bottom:1.25rem}
+
+/* visits */
+.vj-table{min-width:1000px}
+.vj-table th,.vj-table td{padding-left:.5rem;padding-right:.5rem}
+.vj-table th:first-child,.vj-table td:first-child{padding-left:.9rem}
+.vj-table td{vertical-align:top}
+.vj-table .badge{white-space:nowrap}
+.vj-table .vj-n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vj-nowrap{white-space:nowrap}
+.vj-entry{max-width:220px}
+.vj-clip{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vj-table td:nth-child(8) .vj-clip{max-width:170px}
+.vj-table td:nth-child(9){min-width:150px}
+.vj-table td:nth-child(9) .vj-clip{max-width:170px}
+.vj-entry .vj-clip:first-child{font-weight:700}
+.vj-cta b{font-variant-numeric:tabular-nums}
+.vj-link{color:inherit;text-decoration:none}
+.vj-link:hover{color:var(--violet);text-decoration:underline}
+.vj-lead{font-size:12px;font-weight:600;margin-top:4px}
+.vj-open{font:inherit;font-size:12px;font-weight:700;background:none;border:1.5px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;color:var(--g600)}
+.vj-open:hover{border-color:var(--blue);color:var(--violet)}
+.vj-pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:1.1rem}
+
+/* the journey */
+.vj-dialog{width:min(760px,calc(100vw - 32px))}
+.vj-dialog .media-dialog-head{align-items:flex-start}
+.vj-dialog .media-dialog-head h2{font-size:16px;margin-bottom:2px}
+.vj-dialog-body{padding:1.1rem 1.25rem 1.4rem;overflow-y:auto;max-height:calc(100vh - 160px)}
+.vj-sum{display:flex;flex-direction:column;gap:3px;font-size:13px;background:var(--bg);border-radius:8px;padding:10px 13px;margin-bottom:1.1rem}
+.vj-steps{list-style:none;position:relative;padding-left:22px}
+.vj-steps::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--border)}
+.vj-step{position:relative;display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding-bottom:1.05rem}
+.vj-step::before{content:"";position:absolute;left:-21px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 3px var(--white)}
+.vj-when{font-size:11.5px;color:var(--g500);font-weight:700;font-variant-numeric:tabular-nums;padding-top:1px}
+.vj-page b{font-size:13.5px}
+.vj-page .badge{margin-left:6px;vertical-align:1px}
+.vj-path{word-break:break-all}
+.vj-meta{font-size:12px;color:var(--g600);font-weight:600;margin-top:3px}
+.vj-acts{list-style:none;margin-top:7px;display:flex;flex-direction:column;gap:5px}
+.vj-act{font-size:12.5px;line-height:1.5}
+.vj-act .badge{margin:0 2px}
+.vj-tag{display:inline-block;min-width:74px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--g500);background:var(--bg);border-radius:4px;padding:2px 6px;margin-right:4px;text-align:center}
+.vj-act-cta .vj-tag{background:#e6f4ec;color:#0f7a4c}
+.vj-act-lead .vj-tag{background:#eef0fd;color:#4f46e5}
+.vj-foot-links{font-size:12.5px;font-weight:700;margin-top:.4rem}
+.vj-foot-links a{color:var(--violet);text-decoration:none}
+.vj-foot-links a:hover{text-decoration:underline}
+
+@media(max-width:1200px){.vj-filters{grid-template-columns:repeat(4,minmax(0,1fr))}.vj-filters .qc-filter-actions{grid-column:auto}}
+@media(max-width:700px){
+  .vj-filters{grid-template-columns:1fr 1fr}
+  .vj-check{grid-column:1/-1;padding-bottom:0}
+  .vj-filters .qc-filter-actions{grid-column:1/-1}
+  .vj-step{grid-template-columns:1fr;gap:2px}
+}

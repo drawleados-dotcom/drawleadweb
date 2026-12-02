@@ -128,10 +128,15 @@ $viewBtn = fn (string $source, string $label, string $style = 'btn-ghost'): stri
       <div class="card-title">Website analytics</div>
       <div class="card-desc">
         drawlead.com counts its own visits: visitors, page views, top pages, traffic sources, countries and devices.
+        <b>Visitor journeys</b> shows every visit on its own: entry page, pages gone through, time, scroll depth, clicks,
+        calls to action clicked, and how far each form got.
         Nothing to set up, no cookies, and no IP addresses stored. Your own visits while logged in here are not counted.
       </div>
     </div>
-    <?= $viewBtn('site', 'website', 'btn-primary') ?>
+    <div class="ad-site-actions">
+      <?= $viewBtn('site', 'website', 'btn-primary') ?>
+      <a class="btn btn-ghost btn-sm" href="visitors.php">Visitor journeys →</a>
+    </div>
   </div>
   <div class="ad-today">
     <span><b><?= number_format($today['visitors']) ?></b> visitor<?= $today['visitors'] === 1 ? '' : 's' ?> today</span>

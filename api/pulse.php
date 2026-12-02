@@ -19,7 +19,7 @@ session_write_close();
 if ($loggedIn) {
     exit;
 }
-$raw = file_get_contents('php://input', false, null, 0, 4096);
+$raw = file_get_contents('php://input', false, null, 0, 16384); // the leave beacon can carry up to 40 button clicks
 try {
     site_stats_record($pdo, is_string($raw) ? json_decode($raw, true) : null);
 } catch (Throwable $e) {

@@ -105,6 +105,8 @@
         session: read(LAST_KEY) || touch,
         first: read(FIRST_KEY) || touch,
         qr: qrScan(),
+        // this page view in the built-in analytics (pulse.js), so the lead links to its visit
+        visit: window.DLPulse ? { pv: window.DLPulse.pv } : null,
       };
     },
   };

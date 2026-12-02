@@ -259,6 +259,17 @@ if ($parts) try {
     $byForm = ['booking' => 0, 'whatsapp' => 0];
 }
 
+// Admin → Analytics → Visitor journeys: the visit each lead on this page was sent from.
+$leadVisits = [];
+if ($leads && !$isExport && migration_table_exists($pdo, 'site_events')) {
+    $lvIds = array_values(array_unique(array_map(fn ($l) => (string) (int) $l['lead_id'], $leads)));
+    $st = $pdo->prepare("SELECT name, label, session_id FROM site_events WHERE kind = 'lead' AND label IN (" . implode(',', array_fill(0, count($lvIds), '?')) . ')');
+    $st->execute($lvIds);
+    foreach ($st->fetchAll() as $r) {
+        $leadVisits[$r['name'] . '-' . $r['label']] = $r['session_id'];
+    }
+}
+
 // Booking form labels, and which booking fields hold a phone number.
 $fieldLabels = [];
 $phoneKeys = [];
@@ -661,6 +672,10 @@ $osWhen = fn (string $dt): string => $dt !== '' ? date('M j, Y g:i A', strtotime
                 <dt>Scanned</dt><dd><?= h(date('M j, Y g:i A', strtotime((string) $l['qr_scanned_at']))) ?> (IST)</dd>
                 <dt>Code</dt><dd class="ls-break"><?= h(qr_short_url((string) $l['qr_code'])) ?></dd>
               </dl>
+              <?php endif; ?>
+              <?php if (isset($leadVisits[$l['lead_type'] . '-' . (int) $l['lead_id']])): ?>
+              <div class="ls-h" style="margin-top:1rem">On the website</div>
+              <p class="t-sub"><a class="ls-link" href="visitors.php?session=<?= h($leadVisits[$l['lead_type'] . '-' . (int) $l['lead_id']]) ?>">See the pages they visited, what they clicked and how they filled the form →</a></p>
               <?php endif; ?>
               <?php if ($l['first_channel'] && ($l['first_channel'] !== $l['channel'] || $l['first_landing_page'] !== $l['landing_page'])): ?>
               <div class="ls-h" style="margin-top:1rem">First visit</div>

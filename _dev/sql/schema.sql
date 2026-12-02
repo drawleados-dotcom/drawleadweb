@@ -607,10 +607,36 @@ CREATE TABLE IF NOT EXISTS site_hits (
   os             VARCHAR(30)  NOT NULL DEFAULT '',
   country        CHAR(2)      NOT NULL DEFAULT '',
   seconds        INT UNSIGNED NOT NULL DEFAULT 0,
+  scroll_pct     TINYINT UNSIGNED  NOT NULL DEFAULT 0,   -- how far down the page got, %
+  clicks         SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   UNIQUE KEY uniq_pv (pv_id),
   KEY idx_day (day),
   KEY idx_created (created_at),
   KEY idx_session (session_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- What happened on each page view (Admin → Analytics → Visitor journeys):
+-- calls to action clicked, how far each form got, and the lead it became.
+-- Created by the app on first use, like site_hits. Never holds what anyone typed.
+CREATE TABLE IF NOT EXISTS site_events (
+  id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ev_key      CHAR(16)     NOT NULL,                   -- de-duplicates beacons sent twice
+  pv_id       CHAR(16)     NOT NULL,
+  session_id  CHAR(16)     NOT NULL,
+  visitor_id  CHAR(16)     NOT NULL,
+  created_at  DATETIME     NOT NULL,
+  day         DATE         NOT NULL,
+  kind        VARCHAR(8)   NOT NULL,                   -- cta | form | lead
+  name        VARCHAR(40)  NOT NULL DEFAULT '',        -- cta: booking/whatsapp/call/email/button; form: booking/whatsapp/analyze…; lead: booking/whatsapp
+  label       VARCHAR(160) NOT NULL DEFAULT '',        -- cta: its text; form: its name; lead: the lead's id
+  target      VARCHAR(300) NOT NULL DEFAULT '',        -- cta: where it leads, without query string
+  stage       TINYINT UNSIGNED NOT NULL DEFAULT 0,     -- form: 1 opened, 2 clicked in, 3 fully filled, 4 sent
+  filled      TINYINT UNSIGNED NOT NULL DEFAULT 0,     -- form: fields with something in them
+  total       TINYINT UNSIGNED NOT NULL DEFAULT 0,     -- form: fields counted (the required ones)
+  UNIQUE KEY uniq_ev (ev_key),
+  KEY idx_session (session_id),
+  KEY idx_day (day),
+  KEY idx_kind_day (kind, day)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ── QR Campaigns (includes/qr-campaigns.php, Admin → QR Campaigns) ──

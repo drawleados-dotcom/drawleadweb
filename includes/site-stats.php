@@ -11,12 +11,27 @@
  * from the browser's time zone (or language), not from the IP.
  *
  * dash_site() turns the rows into the popup's shape (see analytics-dash.php).
- * The table creates itself on first use. Rows older than 400 days are pruned.
+ *
+ * Behaviour on each page (Admin → Analytics → Visitor journeys, see
+ * includes/site-journeys.php): the leave beacon also carries how far the page
+ * was scrolled and how many clicks it got (site_hits.scroll_pct, .clicks), the
+ * calls to action clicked, and how far the visitor got with each form, in
+ * site_events: kind 'cta', 'form' (stage 1 opened, 2 clicked into, 3 every
+ * field filled, 4 sent; plus how many fields were filled, never what was
+ * typed) and 'lead' (a booking or chat sent from this visit, linked by
+ * lead_source_save()).
+ *
+ * The tables create themselves on first use, and the two new site_hits columns
+ * are added the first time a beacon needs them. Rows older than 400 days are pruned.
  */
 
 // days and hours are counted in the business's own time zone
 const SITE_STATS_TZ = 'Asia/Kolkata';
 const SITE_STATS_KEEP_DAYS = 400;
+/** Form stages in site_events: how far a visitor got with a form on one page. */
+const SITE_FORM_STAGES = [1 => 'Opened, not filled', 2 => 'Clicked in', 3 => 'Fully filled, not sent', 4 => 'Sent'];
+/** Kinds of call to action pulse.js reports. */
+const SITE_CTA_KINDS = ['booking' => 'Booking form', 'whatsapp' => 'WhatsApp', 'call' => 'Phone call', 'email' => 'Email', 'button' => 'Button'];
 
 /** SQL for the site_hits table, also in _dev/sql/schema.sql. */
 function site_stats_table_sql(): string
@@ -42,6 +57,8 @@ function site_stats_table_sql(): string
         os             VARCHAR(30)  NOT NULL DEFAULT '',
         country        CHAR(2)      NOT NULL DEFAULT '',
         seconds        INT UNSIGNED NOT NULL DEFAULT 0,
+        scroll_pct     TINYINT UNSIGNED  NOT NULL DEFAULT 0,
+        clicks         SMALLINT UNSIGNED NOT NULL DEFAULT 0,
         UNIQUE KEY uniq_pv (pv_id),
         KEY idx_day (day),
         KEY idx_created (created_at),
@@ -49,16 +66,76 @@ function site_stats_table_sql(): string
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
 }
 
-/** Run $fn; if the site_hits table does not exist yet, create it and run $fn again. */
+/** SQL for site_events: calls to action, form progress and leads per page view. Also in _dev/sql/schema.sql. */
+function site_events_table_sql(): string
+{
+    return "CREATE TABLE IF NOT EXISTS site_events (
+        id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        ev_key      CHAR(16)     NOT NULL,
+        pv_id       CHAR(16)     NOT NULL,
+        session_id  CHAR(16)     NOT NULL,
+        visitor_id  CHAR(16)     NOT NULL,
+        created_at  DATETIME     NOT NULL,
+        day         DATE         NOT NULL,
+        kind        VARCHAR(8)   NOT NULL,
+        name        VARCHAR(40)  NOT NULL DEFAULT '',
+        label       VARCHAR(160) NOT NULL DEFAULT '',
+        target      VARCHAR(300) NOT NULL DEFAULT '',
+        stage       TINYINT UNSIGNED NOT NULL DEFAULT 0,
+        filled      TINYINT UNSIGNED NOT NULL DEFAULT 0,
+        total       TINYINT UNSIGNED NOT NULL DEFAULT 0,
+        UNIQUE KEY uniq_ev (ev_key),
+        KEY idx_session (session_id),
+        KEY idx_day (day),
+        KEY idx_kind_day (kind, day)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+}
+
+/**
+ * Bring the tables up to date: create site_hits / site_events if missing and
+ * add the scroll and click columns to a site_hits made before they existed.
+ * Safe to run twice at once (a column another request just added is skipped).
+ */
+function site_stats_upgrade(PDO $pdo): void
+{
+    $pdo->exec(site_stats_table_sql());
+    $pdo->exec(site_events_table_sql());
+    foreach (['scroll_pct' => 'TINYINT UNSIGNED NOT NULL DEFAULT 0', 'clicks' => 'SMALLINT UNSIGNED NOT NULL DEFAULT 0'] as $col => $type) {
+        if (!migration_column_exists($pdo, 'site_hits', $col)) {
+            try {
+                $pdo->exec("ALTER TABLE site_hits ADD COLUMN $col $type");
+            } catch (PDOException $e) {
+                if ((int) ($e->errorInfo[1] ?? 0) !== 1060) { // 1060: duplicate column, added meanwhile
+                    throw $e;
+                }
+            }
+        }
+    }
+}
+
+/** For the admin pages: upgrade once per request if anything is missing. */
+function site_stats_ensure_schema(PDO $pdo): void
+{
+    static $done = false;
+    if (!$done && (!migration_table_exists($pdo, 'site_events') || !migration_column_exists($pdo, 'site_hits', 'clicks'))) {
+        site_stats_upgrade($pdo);
+    }
+    $done = true;
+}
+
+/**
+ * Run $fn; if a table or column it needs does not exist yet (42S02 / 42S22),
+ * create or add it and run $fn again.
+ */
 function site_stats_with_table(PDO $pdo, callable $fn)
 {
     try {
         return $fn();
     } catch (PDOException $e) {
-        if ($e->getCode() !== '42S02') { // base table not found
+        if (!in_array($e->getCode(), ['42S02', '42S22'], true)) { // table / column not found
             throw $e;
         }
-        $pdo->exec(site_stats_table_sql());
+        site_stats_upgrade($pdo);
         return $fn();
     }
 }
@@ -163,10 +240,22 @@ function site_stats_record(PDO $pdo, $d): void
         return;
     }
 
-    // the seconds a page was in view, sent when the visitor leaves it
+    // sent when the visitor leaves the page or switches away: seconds in view,
+    // scroll depth and clicks (only ever raised), calls to action and form progress
     if (isset($d['sec'])) {
         $sec = max(0, min(1800, (int) $d['sec']));
-        site_stats_with_table($pdo, fn () => $pdo->prepare('UPDATE site_hits SET seconds = ? WHERE pv_id = ? AND seconds < ?')->execute([$sec, $pv, $sec]));
+        if (!isset($d['sc']) && !isset($d['ck'])) { // a page still running the old pulse.js
+            site_stats_with_table($pdo, fn () => $pdo->prepare('UPDATE site_hits SET seconds = ? WHERE pv_id = ? AND seconds < ?')->execute([$sec, $pv, $sec]));
+            return;
+        }
+        $sc = max(0, min(100, (int) ($d['sc'] ?? 0)));
+        $ck = max(0, min(9999, (int) ($d['ck'] ?? 0)));
+        site_stats_with_table($pdo, fn () => $pdo->prepare(
+            'UPDATE site_hits SET seconds = GREATEST(seconds, ?), scroll_pct = GREATEST(scroll_pct, ?), clicks = GREATEST(clicks, ?) WHERE pv_id = ?'
+        )->execute([$sec, $sc, $ck, $pv]));
+        if (!empty($d['ev']) || !empty($d['fm'])) {
+            site_stats_with_table($pdo, fn () => site_stats_save_behaviour($pdo, $pv, $d));
+        }
         return;
     }
 
@@ -217,6 +306,165 @@ function site_stats_record(PDO $pdo, $d): void
     if (random_int(1, 500) === 1) {
         $cutoff = $now->modify('-' . SITE_STATS_KEEP_DAYS . ' days')->format('Y-m-d');
         $pdo->prepare('DELETE FROM site_hits WHERE day < ? LIMIT 5000')->execute([$cutoff]);
+        try {
+            $pdo->prepare('DELETE FROM site_events WHERE day < ? LIMIT 5000')->execute([$cutoff]);
+        } catch (PDOException $e) {
+            // no site_events yet
+        }
+    }
+}
+
+/** Plain one-line text from the browser, at most $max characters. */
+function site_stats_text($v, int $max): string
+{
+    return is_string($v) ? mb_substr(trim((string) preg_replace('/\s+/u', ' ', $v)), 0, $max) : '';
+}
+
+/**
+ * Where a call to action leads, without query strings (which can carry
+ * personal data): a path on this site, or host + path elsewhere.
+ */
+function site_stats_cta_target($v): string
+{
+    $v = site_stats_text($v, 500);
+    if ($v === '') {
+        return '';
+    }
+    $p = parse_url($v);
+    if (!is_array($p)) {
+        return '';
+    }
+    $path = (string) ($p['path'] ?? '');
+    $out = !empty($p['host']) ? strtolower($p['host']) . $path : (str_starts_with($path, '/') ? $path : '');
+    return mb_substr($out . (isset($p['fragment']) && $p['fragment'] !== '' ? '#' . $p['fragment'] : ''), 0, 300);
+}
+
+/**
+ * The page view's row (session, visitor, time) for events that belong to it,
+ * or null when the page view was never recorded (bots, the admin's own visits).
+ */
+function site_stats_hit(PDO $pdo, string $pv): ?array
+{
+    $st = $pdo->prepare('SELECT pv_id, session_id, visitor_id, created_at FROM site_hits WHERE pv_id = ?');
+    $st->execute([$pv]);
+    return $st->fetch() ?: null;
+}
+
+/**
+ * Calls to action and form progress from the leave beacon:
+ *   ev: [{id, k, l, t, at}]   a click on a call to action; k is a SITE_CTA_KINDS key,
+ *                             l its text, t where it leads
+ *   fm: [{f, l, st, n, t, at}]  a form's furthest stage on this page (see SITE_FORM_STAGES)
+ *                             with n of t fields filled
+ * `at` is ms after the page view began, so times come from the page view's own
+ * server time: neither the visitor's clock nor a late beacon can shift them.
+ */
+function site_stats_save_behaviour(PDO $pdo, string $pv, array $d): void
+{
+    $hit = site_stats_hit($pdo, $pv);
+    if (!$hit) {
+        return;
+    }
+    $now = site_stats_now()->format('Y-m-d H:i:s');
+    $start = new DateTimeImmutable((string) $hit['created_at'], new DateTimeZone(SITE_STATS_TZ));
+    $when = function ($ms) use ($now, $start): string {
+        $s = is_numeric($ms) ? max(0, min(86400, intdiv((int) $ms, 1000))) : 0;
+        return min($start->modify("+$s seconds")->format('Y-m-d H:i:s'), $now); // never in the future
+    };
+
+    $insert = $pdo->prepare(
+        'INSERT INTO site_events (ev_key, pv_id, session_id, visitor_id, created_at, day, kind, name, label, target)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+    foreach (array_slice(is_array($d['ev'] ?? null) ? $d['ev'] : [], 0, 40) as $e) {
+        if (!is_array($e) || !is_string($e['id'] ?? null) || !preg_match('/^[a-f0-9]{16}$/', $e['id'])
+            || !isset(SITE_CTA_KINDS[$e['k'] ?? ''])) {
+            continue;
+        }
+        $at = $when($e['at'] ?? 0);
+        try {
+            $insert->execute([$e['id'], $pv, $hit['session_id'], $hit['visitor_id'], $at, substr($at, 0, 10),
+                'cta', $e['k'], site_stats_text($e['l'] ?? '', 160), site_stats_cta_target($e['t'] ?? '')]);
+        } catch (PDOException $ex) {
+            if ($ex->getCode() !== '23000') { // the same click sent twice
+                throw $ex;
+            }
+        }
+    }
+
+    foreach (array_slice(is_array($d['fm'] ?? null) ? $d['fm'] : [], 0, 10) as $f) {
+        $name = is_array($f) && is_string($f['f'] ?? null) ? strtolower($f['f']) : '';
+        $stage = (int) ($f['st'] ?? 0);
+        if (!preg_match('/^[a-z0-9_-]{1,40}$/', $name) || $stage < 1 || $stage > 4) {
+            continue;
+        }
+        site_stats_upsert_form($pdo, $hit, $name, site_stats_text($f['l'] ?? '', 160), $stage,
+            max(0, min(99, (int) ($f['n'] ?? 0))), max(0, min(99, (int) ($f['t'] ?? 0))), $when($f['at'] ?? 0));
+    }
+}
+
+/** One row per form per page view, only ever moved forward (stage, fields filled). */
+function site_stats_upsert_form(PDO $pdo, array $hit, string $name, string $label, int $stage, int $filled, int $total, string $at): void
+{
+    $key = substr(md5('form|' . $hit['pv_id'] . '|' . $name), 0, 16);
+    $st = $pdo->prepare('SELECT stage, filled, total FROM site_events WHERE ev_key = ?');
+    $st->execute([$key]);
+    $old = $st->fetch();
+    if ($old) {
+        if ($stage > (int) $old['stage'] || $filled > (int) $old['filled'] || $total > (int) $old['total']) {
+            $pdo->prepare('UPDATE site_events SET stage = ?, filled = ?, total = ? WHERE ev_key = ?')->execute([
+                max($stage, (int) $old['stage']), max($filled, (int) $old['filled']), max($total, (int) $old['total']), $key,
+            ]);
+        }
+        return;
+    }
+    try {
+        $pdo->prepare(
+            'INSERT INTO site_events (ev_key, pv_id, session_id, visitor_id, created_at, day, kind, name, label, stage, filled, total)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        )->execute([$key, $hit['pv_id'], $hit['session_id'], $hit['visitor_id'], $at, substr($at, 0, 10), 'form', $name, $label, $stage, $filled, $total]);
+    } catch (PDOException $e) {
+        if ($e->getCode() !== '23000') { // two beacons for the same page view at once: the other one won
+            throw $e;
+        }
+    }
+}
+
+/**
+ * Called by lead_source_save(): the visit a lead was sent from. $visit is
+ * {pv} from assets/lead-source.js (the page view the form was sent on). Records
+ * a 'lead' event and marks that page's form as sent, so Visitor journeys can
+ * show who the visitor was and Lead Source can link to the journey. Never throws.
+ */
+function site_stats_lead_visit(PDO $pdo, string $leadType, int $leadId, $visit): void
+{
+    $pv = is_array($visit) && is_string($visit['pv'] ?? null) && preg_match('/^[a-f0-9]{16}$/', $visit['pv']) ? $visit['pv'] : '';
+    if ($pv === '' || $leadId <= 0) {
+        return;
+    }
+    try {
+        site_stats_with_table($pdo, function () use ($pdo, $pv, $leadType, $leadId): void {
+            $hit = site_stats_hit($pdo, $pv);
+            if (!$hit) {
+                return;
+            }
+            $at = site_stats_now()->format('Y-m-d H:i:s');
+            try {
+                $pdo->prepare(
+                    'INSERT INTO site_events (ev_key, pv_id, session_id, visitor_id, created_at, day, kind, name, label)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                )->execute([substr(md5('lead|' . $leadType . '|' . $leadId), 0, 16), $pv, $hit['session_id'], $hit['visitor_id'],
+                    $at, substr($at, 0, 10), 'lead', $leadType, (string) $leadId]);
+            } catch (PDOException $e) {
+                if ($e->getCode() !== '23000') {
+                    throw $e;
+                }
+            }
+            $form = $leadType === 'booking' ? ['booking', 'Booking form'] : ['whatsapp', 'WhatsApp chat'];
+            site_stats_upsert_form($pdo, $hit, $form[0], $form[1], 4, 0, 0, $at);
+        });
+    } catch (Throwable $e) {
+        error_log('site_stats_lead_visit: ' . $e->getMessage());
     }
 }
 

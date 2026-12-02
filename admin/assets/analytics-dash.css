@@ -5,6 +5,7 @@
 /* ---------- settings cards ---------- */
 .ad-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem 1.5rem}
 .ad-card-head .card-desc{max-width:780px}
+.ad-site-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;flex-shrink:0}
 .ad-open{flex-shrink:0}
 .ad-site{border-color:#b9e3cb}
 .ad-today{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--g600);font-weight:500}
