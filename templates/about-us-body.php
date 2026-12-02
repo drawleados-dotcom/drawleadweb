@@ -439,7 +439,7 @@ $abSteps = [
     <?php if ($footLinks = footer_menu_links($pdo, 'links')): ?><nav aria-label="Footer"><?= $footLinks ?></nav><?php endif; ?>
   </div>
   <div class="wrap foot__base">
-    <span>official@drawlead.co.in &nbsp;·&nbsp; www.drawlead.co.in &nbsp;·&nbsp; Chennai, Tamil Nadu, IN</span>
+    <span><a href="mailto:official@drawlead.com">official@drawlead.com</a> &nbsp;·&nbsp; <a href="tel:+916383145061">+91 6383145061</a> &nbsp;·&nbsp; <a href="https://www.google.com/maps/search/?api=1&amp;query=No+96%2C+Canal+Bank+Road%2C+CIT+Nagar%2C+T.+Nagar%2C+Chennai%2C+Tamil+Nadu%2C+India" target="_blank" rel="noopener noreferrer">No 96, Canal Bank Road, CIT Nagar, T.Nagar, Chennai, Tamil Nadu, IN</a></span>
     <span>© <?= date('Y') ?> Drawlead. All rights reserved.</span>
     <?php if ($footLegal = footer_menu_links($pdo, 'legal')): ?><nav class="foot__legal" aria-label="Legal"><?= $footLegal ?></nav><?php endif; ?>
   </div>
