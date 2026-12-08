@@ -28,11 +28,17 @@ echo seo_head_tags($seo);
 echo seo_extra_head_tags($pdo, $seo, $seoUri);
 
 // Favicon set in Admin → SEO → Global Settings (served from /uploads/media/).
+// Without one, the Drawlead mark built by _dev/tools/make-favicons.py is used.
+// /favicon.ico is also what browsers fetch on their own, admin pages included.
 $siteFavicon = seo_global($pdo)['favicon'] ?? '';
 if (is_string($siteFavicon) && $siteFavicon !== '') {
     $faviconUrl = h($siteFavicon);
     echo '<link rel="icon" href="' . $faviconUrl . '">' . "\n";
     echo '<link rel="apple-touch-icon" href="' . $faviconUrl . '">' . "\n";
+} else {
+    echo '<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">' . "\n";
+    echo '<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">' . "\n";
+    echo '<link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">' . "\n";
 }
 ?>
 <?php
