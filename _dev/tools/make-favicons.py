@@ -1,17 +1,21 @@
-"""Builds the site's favicons from the Drawlead mark.
+"""Builds the site's favicons from the Drawlead icon.
 
     python _dev/tools/make-favicons.py
 
-Source: _dev/design/favicon-source.jpg (the green mark on white).
+Source: _dev/design/favicon-source.jpg, the green mark on a dark square.
 Writes:
     favicon.ico                         16, 32 and 48 px; browsers ask for /favicon.ico on their own
     assets/favicon/icon-192.png         sharp tab icon on high-DPI screens, Android
-    assets/favicon/apple-touch-icon.png 180 px, white tile (iOS shows transparency as black)
+    assets/favicon/apple-touch-icon.png 180 px, iPhone / iPad home screen
 
-The white background is made transparent, and so are the white pencil details
-inside the mark, as in assets/home10/logos/drawlead-mark.webp. Edges keep their
-anti-aliasing: each pixel's opacity is worked out from how far it sits between
-white and the brand green, and every pixel is painted that green.
+The mark keeps the source's size and position. Only the colours are cleaned
+up: the source JPEG has noise and a slight dark vignette, so the mark is lifted
+off it as a coverage mask (how far each pixel sits between the background and
+the green) and redrawn in one flat green on one flat background. Edges keep
+their anti-aliasing, and the small sizes come out crisp.
+
+If the source changes, bump ?v= on the favicon links in templates/layout-start.php
+so browsers drop the icon they cached.
 """
 from pathlib import Path
 
@@ -19,54 +23,45 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "_dev" / "design" / "favicon-source.jpg"
-GREEN = (53, 180, 113)  # #35B471, the mark's colour
+GREEN = (43, 185, 115)  # #2BB973, the mark in the source
+BG = (15, 15, 15)       # #0F0F0F, the square behind it
 
 
-def mark_rgba(path: Path) -> Image.Image:
-    """The mark on a transparent background, cropped to its edges."""
+def coverage(path: Path) -> Image.Image:
+    """How much of each source pixel is mark (0-255), on the source's own canvas."""
     src = Image.open(path).convert("RGB")
-    out = Image.new("RGBA", src.size)
-    px, dst = src.load(), out.load()
-    w, h = src.size
-    for y in range(h):
-        for x in range(w):
-            r, g, b = px[x, y]
-            # Red and blue sit far from white in the green, so they measure
-            # coverage best: 0 on white, 1 on the full green.
-            a = ((255 - r) / (255 - GREEN[0]) + (255 - b) / (255 - GREEN[2])) / 2
-            a = max(0.0, min(1.0, a))
-            # JPEG noise: speckle in the white background and inside the green
-            if a < 0.04:
-                a = 0.0
-            elif a > 0.94:
-                a = 1.0
-            dst[x, y] = GREEN + (round(a * 255),)
-    return out.crop(out.getchannel("A").getbbox())
+    g = src.getchannel("G")  # green is where the mark and background differ most
+    lo, hi = BG[1], GREEN[1]
+
+    def level(v: int) -> int:
+        a = (v - lo) / (hi - lo)
+        if a < 0.06:    # noise and vignette in the background
+            return 0
+        if a > 0.94:    # noise inside the green
+            return 255
+        return round(a * 255)
+
+    return g.point(level)
 
 
-def square(mark: Image.Image, size: int, pad: float = 0.0, bg=(0, 0, 0, 0)) -> Image.Image:
-    """The mark centred on a size x size canvas, `pad` = margin as a share of the side."""
-    inner = round(size * (1 - 2 * pad))
-    scale = inner / max(mark.size)
-    alpha = mark.getchannel("A").resize((max(1, round(mark.width * scale)), max(1, round(mark.height * scale))), Image.LANCZOS)
-    m = Image.new("RGBA", alpha.size, GREEN + (255,))
-    m.putalpha(alpha)  # one flat colour compresses far better than resized RGB
-    canvas = Image.new("RGBA", (size, size), bg)
-    canvas.alpha_composite(m, ((size - m.width) // 2, (size - m.height) // 2))
-    return canvas
+def tile(mask: Image.Image, size: int) -> Image.Image:
+    m = mask.resize((size, size), Image.LANCZOS)
+    out = Image.new("RGB", (size, size), BG)
+    out.paste(Image.new("RGB", (size, size), GREEN), (0, 0), m)
+    return out
 
 
 def main() -> None:
-    mark = mark_rgba(SRC)
+    mask = coverage(SRC)
     out_dir = ROOT / "assets" / "favicon"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # Each ICO size is drawn on its own rather than shrunk from the next one up.
-    ico = [square(mark, s) for s in (16, 32, 48)]
+    ico = [tile(mask, s) for s in (16, 32, 48)]
     ico[-1].save(ROOT / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:-1])
 
-    square(mark, 192).save(out_dir / "icon-192.png", optimize=True)
-    square(mark, 180, pad=0.12, bg=(255, 255, 255, 255)).convert("RGB").save(out_dir / "apple-touch-icon.png", optimize=True)
+    tile(mask, 192).save(out_dir / "icon-192.png", optimize=True)
+    tile(mask, 180).save(out_dir / "apple-touch-icon.png", optimize=True)
 
 
 if __name__ == "__main__":
