@@ -37,9 +37,9 @@ if (is_string($siteFavicon) && $siteFavicon !== '') {
     echo '<link rel="icon" href="' . $faviconUrl . '">' . "\n";
     echo '<link rel="apple-touch-icon" href="' . $faviconUrl . '">' . "\n";
 } else {
-    echo '<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">' . "\n";
-    echo '<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png?v=2">' . "\n";
-    echo '<link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png?v=2">' . "\n";
+    echo '<link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48">' . "\n";
+    echo '<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png?v=3">' . "\n";
+    echo '<link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png?v=3">' . "\n";
 }
 ?>
 <?php
