@@ -1,0 +1,12 @@
+/* The private booking page (templates/private-booking-body.php): the site popup's
+   card, sitting on the page itself instead of over it. Everything else about the
+   card comes from the .site-popup rules in site.css. */
+.pbk{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem;background:#f4faf6}
+.pbk .site-popup{position:static;z-index:auto;width:100%;max-width:880px;padding:0}
+.pbk .site-popup-dialog{max-height:none}
+.pbk .site-popup-body h2{padding-right:0}
+.pbk .site-popup-body h2,.pbk .site-popup-desc,.pbk .site-popup-points li{overflow-wrap:anywhere}
+@media(max-width:800px){
+  .pbk{padding:1rem}
+  .pbk .site-popup-art{padding-right:1.4rem}
+}
