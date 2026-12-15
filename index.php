@@ -328,6 +328,29 @@ if (preg_match('#^/analyze/([a-zA-Z0-9]{4,32})$#', $uri, $m)) {
     exit;
 }
 
+// ── Private booking page (Admin → Private Booking): unlisted, only the
+// consultation card and the calendar. Switched off, it falls through to the 404. ──
+require_once __DIR__ . '/includes/private-booking.php';
+$pbSaved = private_booking_page($pdo);
+if ($pbSaved['enabled'] && strcasecmp($uri, $pbSaved['slug']) === 0) {
+    $privateBookingPage = $pbSaved; // read by the layout, the booking form and the template
+    private_booking_record_visit($pdo);
+    header('X-Robots-Tag: noindex, nofollow');
+
+    $seo = [
+        'title' => $pbSaved['title'] . ' | Drawlead',
+        'description' => $pbSaved['description'],
+        'canonical' => '',
+        'robots_index' => 'noindex', 'robots_follow' => 'nofollow',
+        'og_title' => '', 'og_description' => '', 'og_image' => '', 'og_type' => 'website', 'schema' => null,
+    ];
+
+    include __DIR__ . '/templates/layout-start.php';
+    include __DIR__ . '/templates/private-booking-body.php';
+    include __DIR__ . '/templates/layout-end.php';
+    exit;
+}
+
 // ── Generic database-driven pages (Home, About Us, ...) ──
 $stmt = $pdo->prepare('SELECT * FROM pages WHERE slug = ?');
 $stmt->execute([$uri]);

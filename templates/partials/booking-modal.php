@@ -12,6 +12,10 @@
  * On standalone pages, the image already configured for the site-wide
  * consultation popup (Admin → Popups, the first one with an image) is reused as a side panel — same
  * image, no separate upload needed. Renders without it if none is set.
+ *
+ * On the private booking page ($privateBookingPage, see
+ * includes/private-booking.php) it is the normal overlay, with that page's own
+ * text in the left panel and data-origin, which marks its bookings.
  */
 $bookingStandalone = !empty($bookingPageMinimal);
 $bookingStandaloneImage = '';
@@ -24,7 +28,7 @@ if ($bookingStandalone) {
     }
 }
 ?>
-<div id="booking-modal" class="booking-modal<?= $bookingStandalone ? ' booking-modal-standalone' : '' ?>" aria-hidden="true" data-csrf="<?= h(csrf_token()) ?>">
+<div id="booking-modal" class="booking-modal<?= $bookingStandalone ? ' booking-modal-standalone' : '' ?>" aria-hidden="true" data-csrf="<?= h(csrf_token()) ?>"<?= !empty($privateBookingPage) ? ' data-origin="' . h(PRIVATE_BOOKING_ORIGIN) . '"' : '' ?>>
   <?php if (!$bookingStandalone): ?>
   <div class="booking-overlay" data-book-close></div>
   <?php endif; ?>
@@ -43,9 +47,15 @@ if ($bookingStandalone) {
     <?php else: ?>
     <div class="booking-left">
       <div class="booking-left-inner">
+        <?php if (!empty($privateBookingPage)): ?>
+        <?php if ($privateBookingPage['cal_label'] !== ''): ?><div class="booking-eyebrow"><?= h($privateBookingPage['cal_label']) ?></div><?php endif; ?>
+        <h2 id="booking-title"><?= h($privateBookingPage['cal_title']) ?></h2>
+        <?php if ($privateBookingPage['cal_text'] !== ''): ?><p><?= nl2br(h($privateBookingPage['cal_text'])) ?></p><?php endif; ?>
+        <?php else: ?>
         <div class="booking-eyebrow">Free Consultation Call</div>
         <h2 id="booking-title">From scattered spreadsheets<br>to <span class="g">one unified board</span></h2>
         <p>See how Drawlead brings your leads, sales, marketing, and operations out of Excel sheets, WhatsApp chats, and sticky notes — into a single command center.</p>
+        <?php endif; ?>
 
         <div class="bv" aria-hidden="true">
           <div class="bv-chaos">
@@ -64,9 +74,13 @@ if ($bookingStandalone) {
         </div>
 
         <ul class="booking-points">
+          <?php if (!empty($privateBookingPage)): ?>
+          <?php foreach (private_booking_lines($privateBookingPage['cal_points'], 4) as $point): ?><li><?= h($point) ?></li><?php endforeach; ?>
+          <?php else: ?>
           <li>30-minute strategy call, 100% free</li>
           <li>No obligation, no sales pressure</li>
           <li>Walk away with a clear next step</li>
+          <?php endif; ?>
         </ul>
       </div>
     </div>

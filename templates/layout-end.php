@@ -29,6 +29,7 @@ document.querySelectorAll('.rv, .ind-card').forEach(el=>obs.observe(el));
 <?php if (empty($pcPreview)): // not in the admin's live page preview (index.php) ?>
 <script src="<?= asset_url('/assets/lead-source.js') ?>"></script>
 <script src="<?= asset_url('/assets/pulse.js') ?>" defer></script>
+<?php if (empty($privateBookingPage)): // the private booking page shows its card and the calendar, nothing else ?>
 <?php include __DIR__ . '/partials/whatsapp-widget.php'; ?>
 <script src="<?= asset_url('/assets/whatsapp.js') ?>"></script>
 
@@ -36,6 +37,7 @@ document.querySelectorAll('.rv, .ind-card').forEach(el=>obs.observe(el));
 <script src="<?= asset_url('/assets/site-popup.js') ?>"></script>
 
 <?php if (empty($bookingPageMinimal)) include __DIR__ . '/partials/cta-bar.php'; // the bottom call bar, not on /book ?>
+<?php endif; ?>
 <?php endif; ?>
 </body>
 </html>

@@ -80,6 +80,10 @@ $sidebarCollapsed = !empty($sidebarCollapsed);
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         Calendar
       </a>
+      <a class="side-link<?= $activeNav === 'private-booking' ? ' active' : '' ?>" href="private-booking.php">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+        Private Booking
+      </a>
       <a class="side-link<?= $activeNav === 'whatsapp' ? ' active' : '' ?>" href="whatsapp.php">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20l1.05-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>
         WhatsApp

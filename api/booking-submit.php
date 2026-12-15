@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/mailer.php';
 require_once __DIR__ . '/../includes/os-leads.php';
+require_once __DIR__ . '/../includes/private-booking.php';
 header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -122,6 +123,9 @@ try {
     $stmt->execute([$date, $time . ':00', json_encode($cleanData), $name, $email]);
     $bookingId = (int) $pdo->lastInsertId();
     lead_source_save($pdo, 'booking', $bookingId, $input['source'] ?? null);
+    if (($input['origin'] ?? '') === PRIVATE_BOOKING_ORIGIN) {
+        private_booking_save_lead($pdo, $bookingId); // Admin → Private Booking
+    }
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {
         echo json_encode(['success' => false, 'error' => 'That time slot was just booked by someone else. Please pick another.']);

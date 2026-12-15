@@ -120,6 +120,10 @@ if ($isPost && ($_POST['form'] ?? '') === 'content') {
         if (!$error && $dupBlog->fetchColumn()) {
             $error = 'That URL collides with a blog post URL.';
         }
+        require_once __DIR__ . '/../includes/private-booking.php';
+        if (!$error && $slug === private_booking_page($pdo)['slug']) {
+            $error = 'That URL is used by the private booking page (Admin → Private Booking).';
+        }
     }
 
     if (!$error) {

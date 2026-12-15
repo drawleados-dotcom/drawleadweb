@@ -707,6 +707,30 @@ CREATE TABLE IF NOT EXISTS qr_leads (
   KEY idx_campaign (campaign_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ── Private booking page (Admin → Private Booking, includes/private-booking.php) ──
+-- Its content is the settings row 'private_booking_page'.
+
+CREATE TABLE IF NOT EXISTS private_booking_visits (
+  id             BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  channel        VARCHAR(60)  NOT NULL DEFAULT '',
+  utm_source     VARCHAR(190) NOT NULL DEFAULT '',
+  utm_medium     VARCHAR(190) NOT NULL DEFAULT '',
+  utm_campaign   VARCHAR(190) NOT NULL DEFAULT '',
+  utm_term       VARCHAR(190) NOT NULL DEFAULT '',
+  utm_content    VARCHAR(190) NOT NULL DEFAULT '',
+  click_id       VARCHAR(20)  NOT NULL DEFAULT '',
+  referrer       VARCHAR(500) NOT NULL DEFAULT '',
+  device         VARCHAR(20)  NOT NULL DEFAULT '',
+  KEY idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS private_booking_leads (
+  booking_id     INT          NOT NULL PRIMARY KEY,    -- a bookings row sent from that page
+  created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_private_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- No default user is created here on purpose — the first time you open
 -- /admin/login.php with an empty `users` table, it redirects to
 -- /admin/signup.php so you can create the first admin account yourself.

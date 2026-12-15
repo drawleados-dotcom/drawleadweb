@@ -331,6 +331,7 @@
     errorBox.hidden = true;
 
     var payload = { date: state.selectedDate, time: state.selectedTime, csrf_token: csrfToken, fields: {}, website: document.getElementById('booking-honeypot').value };
+    if (modal.dataset.origin) payload.origin = modal.dataset.origin; // the private booking page marks its bookings
     if (window.DLLeadSource) payload.source = window.DLLeadSource.get(state.trigger);
     (state.fields || []).forEach(function (f) {
       payload.fields[f.key] = getFieldValue(f.key);
