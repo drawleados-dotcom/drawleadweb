@@ -28,7 +28,6 @@ Serve the folder with any static server (`python3 -m http.server`).
   They are rendered exactly as approved. Replace the three tuples in `testimonials()` when real quotes are available.
 * **Case study / project links**: "Read Case Study" and "Explore Project" currently jump to `#contact`. Point them to
   real pages when they exist (`CASES`, `link` markup in `cases()`).
-* **Kenney Alpay** appears in the client marquee as a text wordmark. No logo file was supplied.
 
 ## Design notes
 

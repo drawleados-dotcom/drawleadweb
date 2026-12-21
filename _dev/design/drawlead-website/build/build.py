@@ -90,7 +90,7 @@ STRIP = ['ERP Development', 'CRM Solutions', 'AI Agents', 'Workflow Automation',
 STATS = [('layers', 20, '+', 'Industries'), ('briefcase', 50, '+', 'Projects Delivered'), ('calendar', 8, ' Weeks', 'Implementation Program')]
 
 CLIENTS = [('avm.webp', 'Dr. Velumani', 88, 32), ('baskin-robbins.webp', 'Baskin Robbins', 150, 20), ('venkateshwara.webp', 'Venkateshwara Hospital', 34, 36),
-           (None, 'Kenney Alpay', 0, 0), ('goat-media.webp', 'Goat Media', 36, 36), ('vaahaa.webp', 'Vaahaa', 54, 36), ('palagarakoodai.webp', 'Palagarakoodai', 80, 38)]
+           ('goat-media.webp', 'Goat Media', 36, 36), ('vaahaa.webp', 'Vaahaa', 54, 36), ('palagarakoodai.webp', 'Palagarakoodai', 80, 38)]
 
 CAPS_SUMMARY = [
  ('01', 'Business Systems', 'Custom software and operating systems built around how your business works.'),
