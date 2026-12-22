@@ -1,8 +1,10 @@
 <?php
 /**
- * The private booking page: only the consultation card, in the same look as the
- * site popup (the .site-popup styles in assets/site.css), on a plain ground.
- * Its text is edited in Admin → Private Booking → Page Content.
+ * The private booking page: the consultation card, in the same look as the site
+ * popup (the .site-popup styles in assets/site.css), and beside it a slow,
+ * self-advancing carousel of the homepage's case studies (includes/selected-work.php,
+ * ordered in Admin → Selected Work; driven by assets/private-booking.js).
+ * The card's text is edited in Admin → Private Booking → Page Content.
  *
  * index.php sets $privateBookingPage (includes/private-booking.php). With it set,
  * layout-end.php leaves out the WhatsApp chat, site popup and call bar, and
@@ -11,9 +13,13 @@
 $pb = $privateBookingPage;
 $pbPanelPoints = private_booking_lines($pb['panel_points'], 4);
 $pbPoints = private_booking_lines($pb['points'], 6);
+require_once __DIR__ . '/../includes/selected-work.php';
+$pbCases = selected_work_projects($pdo)['projects'];
+$pbCaseTotal = count($pbCases);
 ?>
 <link rel="stylesheet" href="<?= asset_url('/assets/private-booking.css') ?>">
-<main class="pbk" data-book-where="Private booking page">
+<main class="pbk<?= $pbCases ? ' pbk--cases' : '' ?>" data-book-where="Private booking page">
+  <div class="pbk-grid">
   <div class="site-popup site-popup--split open">
     <div class="site-popup-dialog">
       <div class="site-popup-image site-popup-art">
@@ -43,4 +49,42 @@ $pbPoints = private_booking_lines($pb['points'], 6);
       </div>
     </div>
   </div>
+
+  <?php if ($pbCases): ?>
+  <section class="pbk-cases" aria-roledescription="carousel" aria-label="Case studies" data-pbk-cases>
+    <header class="pbk-cases__head">
+      <span class="pbk-cases__k"><span class="pbk-cases__dot" aria-hidden="true"></span>Selected work</span>
+      <span class="pbk-cases__count" aria-hidden="true"><b data-pbk-cur>01</b> / <?= sprintf('%02d', $pbCaseTotal) ?></span>
+    </header>
+    <div class="pbk-cases__track" aria-live="off" data-pbk-track>
+      <?php foreach ($pbCases as $i => $case): ?>
+      <article class="pbk-case<?= $i === 0 ? ' is-active' : '' ?>" data-accent="<?= h($case['accent']) ?>" role="group" aria-roledescription="slide" aria-label="<?= ($i + 1) . ' of ' . $pbCaseTotal ?>"<?= $i === 0 ? '' : ' aria-hidden="true"' ?>>
+        <div class="pbk-case__media">
+          <img src="<?= h($case['photo']) ?>" alt="<?= h($case['photoAlt']) ?>" width="1000" height="1000" <?= $i === 0 ? '' : 'loading="lazy" ' ?>decoding="async">
+          <span class="pbk-case__cat"><?= h($case['category']) ?></span>
+        </div>
+        <div class="pbk-case__body">
+          <h2 class="pbk-case__h"><?= h($case['title'][0]) ?> <span><?= h($case['title'][1]) ?></span></h2>
+          <p class="pbk-case__p"><?= h($case['text']) ?></p>
+          <ul class="pbk-case__chips" role="list"><?php foreach (array_slice($case['chips'], 0, 4) as $chip): ?><li><?= h($chip) ?></li><?php endforeach; ?></ul>
+          <a class="pbk-case__cta" href="<?= h($case['href']) ?>" target="_blank" rel="noopener"<?= $i === 0 ? '' : ' tabindex="-1"' ?>>Read case study<span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      <?php endforeach; ?>
+    </div>
+    <?php if ($pbCaseTotal > 1): ?>
+    <div class="pbk-cases__nav">
+      <button type="button" class="pbk-cases__arrow" data-pbk-prev aria-label="Previous case study"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="pbk-cases__dots">
+        <?php foreach ($pbCases as $i => $case): ?>
+        <button type="button" class="pbk-cases__pip" data-pbk-go="<?= $i ?>" aria-label="Show case study <?= $i + 1 ?>: <?= h($case['category']) ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>><i></i></button>
+        <?php endforeach; ?>
+      </div>
+      <button type="button" class="pbk-cases__arrow" data-pbk-next aria-label="Next case study"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <?php endif; ?>
+  </section>
+  <?php endif; ?>
+  </div>
 </main>
+<?php if ($pbCaseTotal > 1): ?><script src="<?= asset_url('/assets/private-booking.js') ?>" defer></script><?php endif; ?>

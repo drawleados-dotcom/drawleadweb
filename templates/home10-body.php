@@ -16,7 +16,7 @@
  *  - Consultation buttons open the booking popup (data-book), or go to /book
  *    when JavaScript is off.
  *  - Case study cards link to the matching case study, or to the list when
- *    there is no match (see $h10Case).
+ *    there is no match (see selected_work_case_href() in includes/selected-work.php).
  *  - The footer also links to About Us and Blog and carries the contact line.
  *
  * Testimonials still holds placeholder copy. Migration 032 hides the section;
@@ -27,17 +27,6 @@
 $activePage = 'home10';
 include __DIR__ . '/partials/nav.php';
 
-// A case study's address if it is still published, else $fallback, so a card
-// never links to a 404 after a case study is renamed or unpublished in admin.
-$h10Case = function (string $slug, string $fallback) use ($pdo): string {
-    try {
-        $stmt = $pdo->prepare("SELECT 1 FROM case_studies WHERE slug = ? AND status = 'published'");
-        $stmt->execute([$slug]);
-        return $stmt->fetchColumn() ? '/case-studies/' . $slug : $fallback;
-    } catch (PDOException $e) {
-        return $fallback;
-    }
-};
 ?>
 <link rel="stylesheet" href="<?= asset_url('/assets/home10.css') ?>">
 <script>document.documentElement.classList.add('js')</script>
@@ -218,93 +207,12 @@ $capabilityPositions = array_flip($capabilityOrder);
   </div>
 </section>
 <?php
-// Selected Work. Edit the copy here: one entry per colour panel, in page order;
-// the first starts open. 'accent' is the panel's colour, one of the site tints
-// mint, sky, lilac or aqua. 'photo' is a greyscale picture the panel tints (the files in
-// assets/home10/work are Unsplash stock). 'mock' picks the dashboard drawn over
-// it; its sample numbers are in the markup below.
-$swProjects = [
-    [
-        'id' => 'construction',
-        'accent' => 'mint',
-        'icon' => 'i-building',
-        'photo' => '/assets/home10/work/construction.webp',
-        'photoAlt' => 'Site crew working among steel reinforcement, seen from above',
-        'category' => 'Construction & Real Estate',
-        'title' => ['Multiple Construction Operations.', 'One Connected Business System'],
-        'text' => 'A custom-engineered Construction Business OS connecting project management, site operations, procurement, materials, contractors and finance, bringing greater visibility and control across everyday construction workflows.',
-        'chips' => ['Project Management', 'Site Operations', 'Procurement', 'Material Management', 'Contractor Management', 'Finance (Profit Per Project)'],
-        'href' => $h10Case('from-manual-construction-operations-to-a-fully-integrated-erp-ecosystem', '/case-studies'),
-        'mock' => 'profit',
-        'mockLabel' => 'Sample dashboard: project profitability across four construction projects',
-    ],
-    [
-        'id' => 'ecommerce',
-        'accent' => 'sky',
-        'icon' => 'i-cart',
-        'photo' => '/assets/home10/work/ecommerce.webp',
-        'photoAlt' => 'Rail of plain t-shirts on hangers',
-        'category' => 'Ecommerce Solutions',
-        'title' => ['Beyond Standard Shopify.', '100+ Custom Product Pages Built to Convert.'],
-        'text' => 'A custom-developed Shopify ecommerce experience featuring 100+ uniquely designed product pages, intuitive navigation and tailored functionality. Engineered to simplify product discovery, create a seamless shopping journey and support higher conversion rates.',
-        'chips' => ['Custom Shopify Development', '100+ Unique Product Pages', 'Custom Functionality', 'User Experience Design', 'Conversion Rate Optimization'],
-        'href' => '/case-studies?service=Ecommerce+Solutions',
-        'mock' => 'store',
-        'mockLabel' => 'Sample dashboard: store revenue, conversion and top product pages',
-    ],
-    [
-        'id' => 'healthcare',
-        'accent' => 'lilac',
-        'icon' => 'i-heart',
-        'photo' => '/assets/home10/work/healthcare.webp',
-        'photoAlt' => 'Clinician fitting a wrist brace for a patient',
-        'category' => 'Healthcare',
-        'title' => ['Connected Digital Solutions for', 'Multi-Branch Healthcare Operations'],
-        'text' => 'Digital solutions supporting a multi-branch physiotherapy business through its online presence, digital marketing and operational technology initiatives. Bringing together patient-focused digital experiences and business growth solutions.',
-        'chips' => ['Healthcare Digital Solutions', 'SEO', 'Performance Marketing', 'Business Systems', 'Digital Growth'],
-        'href' => $h10Case('from-fragmented-clinic-operations-to-a-unified-multi-branch-physiotherapy-management-system', '/case-studies'),
-        'mock' => 'branches',
-        'mockLabel' => 'Sample dashboard: enquiries and bookings across four branches',
-    ],
-    [
-        'id' => 'automation',
-        'accent' => 'aqua',
-        'icon' => 'i-chat',
-        'photo' => '/assets/home10/work/automation.webp',
-        'photoAlt' => 'Paper speech bubble with three dots',
-        'category' => 'AI & Business Automation',
-        'title' => ['Smarter Customer Communication', 'Through WhatsApp Automation'],
-        'text' => 'A business communication automation solution designed to streamline customer interactions and connect WhatsApp communication with structured business workflows, helping businesses manage conversations more efficiently.',
-        'chips' => ['WhatsApp Automation', 'Business Communication', 'Workflow Automation', 'System Integration'],
-        'href' => '/case-studies',
-        'mock' => 'chat',
-        'mockLabel' => 'Sample chat: an enquiry answered automatically, booked, and added to the CRM',
-    ],
-];
-$swOrder = [];
-$swExpanded = '';
-try {
-    $swSavedRaw = $pdo->query("SELECT `value` FROM settings WHERE `key`='home10_selected_work'")->fetchColumn();
-    $swSaved = is_string($swSavedRaw) ? json_decode($swSavedRaw, true) : null;
-    if (is_array($swSaved)) {
-        $swOrder = isset($swSaved['order']) && is_array($swSaved['order']) ? $swSaved['order'] : [];
-        $swExpanded = isset($swSaved['expanded']) && is_string($swSaved['expanded']) ? $swSaved['expanded'] : '';
-    }
-} catch (PDOException $e) {
-    // Keep the default order and first card if settings are unavailable.
-}
-$swById = [];
-foreach ($swProjects as $project) $swById[$project['id']] = $project;
-$swOrdered = [];
-foreach ($swOrder as $projectId) {
-    if (is_string($projectId) && isset($swById[$projectId])) {
-        $swOrdered[] = $swById[$projectId];
-        unset($swById[$projectId]);
-    }
-}
-$swProjects = array_merge($swOrdered, array_values($swById));
-if (!isset($swById[$swExpanded]) && !in_array($swExpanded, array_column($swProjects, 'id'), true)) $swExpanded = '';
-if ($swExpanded === '' && isset($swProjects[0])) $swExpanded = $swProjects[0]['id'];
+// Selected Work: the case studies and their order live in includes/selected-work.php
+// (shared with the strategy-call page's carousel); the order is set in Admin → Selected Work.
+require_once __DIR__ . '/../includes/selected-work.php';
+$swData = selected_work_projects($pdo);
+$swProjects = $swData['projects'];
+$swExpanded = $swData['expanded'];
 $swIc = fn (string $id): string => '<svg class="ic" aria-hidden="true" focusable="false"><use href="#' . $id . '"/></svg>';
 ?>
 <section class="sw sw--work" id="case-studies">
