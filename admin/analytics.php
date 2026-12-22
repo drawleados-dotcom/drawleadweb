@@ -7,6 +7,7 @@ $error = '';
 $success = '';
 
 $gaId = get_setting($pdo, 'ga_measurement_id', '');
+$gtmId = get_setting($pdo, 'gtm_container_id', '');
 $gscTag = get_setting($pdo, 'gsc_verification_tag', '');
 $clarityId = get_setting($pdo, 'clarity_project_id', '');
 // dashboard access (the "View analytics" popups)
@@ -19,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
 
     $newGaId = trim($_POST['ga_measurement_id'] ?? '');
+    $newGtmId = strtoupper(trim($_POST['gtm_container_id'] ?? ''));
     $newGscTag = trim($_POST['gsc_verification_tag'] ?? '');
     $newClarityId = trim($_POST['clarity_project_id'] ?? '');
     $newGaProp = preg_replace('#^properties/#', '', trim($_POST['ga_property_id'] ?? ''));
@@ -30,6 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($newGaId !== '' && !preg_match('/^(G-[A-Za-z0-9]+|UA-\d+-\d+)$/', $newGaId)) {
         $error = 'That doesn\'t look like a valid GA4 Measurement ID (should look like G-XXXXXXXXXX).';
+    }
+
+    if (!$error && $newGtmId !== '' && !preg_match('/^GTM-[A-Z0-9]{4,12}$/', $newGtmId)) {
+        $error = 'That doesn\'t look like a Google Tag Manager Container ID (should look like GTM-XXXXXXX).';
     }
 
     if (!$error && $newGaProp !== '' && !preg_match('/^\d{5,14}$/', $newGaProp)) {
@@ -74,6 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$error) {
         $saChanged = ($newSa['client_email'] ?? '') !== ($sa['client_email'] ?? '') || ($newSa['private_key'] ?? '') !== ($sa['private_key'] ?? '');
         set_setting($pdo, 'ga_measurement_id', $newGaId);
+        set_setting($pdo, 'gtm_container_id', $newGtmId);
         set_setting($pdo, 'gsc_verification_tag', $newGscTag);
         set_setting($pdo, 'clarity_project_id', $newClarityId);
         set_setting($pdo, 'ga_property_id', $newGaProp);
@@ -94,6 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             dash_cache_clear($pdo, 'clarity_');
         }
         $gaId = $newGaId;
+        $gtmId = $newGtmId;
         $gscTag = $newGscTag;
         $clarityId = $newClarityId;
         $gaProp = $newGaProp;
@@ -109,7 +117,7 @@ $today = site_stats_today($pdo);
 $saEmail = $sa['client_email'] ?? '';
 
 $pageTitle = 'Analytics & Search Console';
-$pageSub = 'See who visits drawlead.com, and connect Google Analytics, Clarity and Search Console.';
+$pageSub = 'See who visits drawlead.com, and connect Google Analytics, Tag Manager, Clarity and Search Console.';
 $activeNav = 'analytics';
 include __DIR__ . '/includes/header.php';
 $viewBtn = fn (string $source, string $label, string $style = 'btn-ghost'): string =>
@@ -169,6 +177,25 @@ $viewBtn = fn (string $source, string $label, string $style = 'btn-ghost'): stri
         <label for="ga_property_id">Property ID</label>
         <input type="text" id="ga_property_id" name="ga_property_id" inputmode="numeric" placeholder="412345678" value="<?= h($gaProp) ?>">
         <div class="field-hint">For the dashboard. A number, from Admin → Property details. Also needs the service account below.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="ad-gtm">
+    <div class="ad-card-head">
+      <div>
+        <div class="card-title">Google Tag Manager</div>
+        <div class="card-desc">
+          In Tag Manager: open your container → copy the <b>Container ID</b> at the top (looks like <code>GTM-XXXXXXX</code>).
+          Paste it below and the Tag Manager code is automatically added to every page, so the tags you publish in Tag Manager run on the live site.
+        </div>
+      </div>
+    </div>
+    <div class="ad-fields">
+      <div class="field">
+        <label for="gtm_container_id">Container ID</label>
+        <input type="text" id="gtm_container_id" name="gtm_container_id" placeholder="GTM-XXXXXXX" spellcheck="false" value="<?= h($gtmId) ?>">
+        <div class="field-hint">Turns on Tag Manager. If your Google Analytics tag is also set up inside Tag Manager, clear the Measurement ID above, or visits are counted twice.</div>
       </div>
     </div>
   </div>

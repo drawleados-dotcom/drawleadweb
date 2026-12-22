@@ -64,6 +64,14 @@ if ($gscTag !== '') {
     echo $gscTag . "\n";
 }
 
+// Google Tag Manager (Admin → Analytics). The <noscript> half is printed
+// right after <body> below. Not in the admin's live page preview either.
+$gtmId = get_setting($pdo, 'gtm_container_id', '');
+if ($gtmId !== '' && empty($pcPreview)):
+?>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','<?= h($gtmId) ?>');</script>
+<?php endif;
+
 $gaId = get_setting($pdo, 'ga_measurement_id', '');
 // The admin's live page preview ($pcPreview, index.php) isn't a real visit.
 if ($gaId !== '' && empty($pcPreview)):
@@ -97,3 +105,6 @@ if ($clarityId !== '' && empty($pcPreview)):
 <link rel="stylesheet" href="<?= asset_url('/assets/site-faq.css') ?>">
 </head>
 <body>
+<?php if ($gtmId !== '' && empty($pcPreview)): ?>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?= h($gtmId) ?>" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<?php endif; ?>
