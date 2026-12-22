@@ -12,6 +12,13 @@
  * partials/footer.php passes 'dl-sign--light'.
  */
 $signClass = trim('dl-sign ' . ($signClass ?? ''));
+
+// The six-question FAQ sits just above the wordmark on every page except the
+// blog (blog-list-body.php and blog-post-body.php set $hideSiteFaq).
+if (empty($hideSiteFaq)) {
+    $faqBand = strpos($signClass, 'dl-sign--light') === false;
+    include __DIR__ . '/site-faq.php';
+}
 ?>
 <div class="<?= h($signClass) ?>">
   <div class="dl-sign__w" aria-hidden="true"><canvas class="dl-rk dl-rk--back"></canvas><?php foreach (str_split('Drawlead') as $signLetter): ?><span><?= $signLetter ?></span><?php endforeach; ?><canvas class="dl-rk dl-rk--front"></canvas></div>

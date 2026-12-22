@@ -53,7 +53,8 @@ $posts = $posts ?? [];
   </div>
 </section>
 </main>
-<?php include __DIR__ . '/partials/modern-footer.php'; ?>
+<?php $hideSiteFaq = true; // no FAQ above the blog's footer
+include __DIR__ . '/partials/modern-footer.php'; ?>
 </div>
 <script src="<?= asset_url('/assets/home10.js') ?>" defer></script>
 <script src="<?= asset_url('/assets/blog-tabs.js') ?>" defer></script>

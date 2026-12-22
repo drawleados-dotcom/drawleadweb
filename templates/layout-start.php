@@ -94,5 +94,6 @@ if ($clarityId !== '' && empty($pcPreview)):
 <link rel="stylesheet" href="<?= asset_url('/assets/palette.css') ?>">
 <link rel="stylesheet" href="<?= asset_url('/assets/site-header.css') ?>">
 <link rel="stylesheet" href="<?= asset_url('/assets/footer-signoff.css') ?>">
+<link rel="stylesheet" href="<?= asset_url('/assets/site-faq.css') ?>">
 </head>
 <body>

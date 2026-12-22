@@ -133,7 +133,8 @@ $jpArrow = '<svg class="ic h10-btn__arr" viewBox="0 0 24 24" fill="none" stroke=
 </section>
 <?php endif; ?>
 </main>
-<?php include __DIR__ . '/partials/modern-footer.php'; ?>
+<?php $hideSiteFaq = true; // no FAQ above the blog's footer
+include __DIR__ . '/partials/modern-footer.php'; ?>
 </div>
 <script src="<?= asset_url('/assets/home10.js') ?>" defer></script>
 <script src="<?= asset_url('/assets/journal.js') ?>" defer></script>
