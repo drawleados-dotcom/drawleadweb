@@ -389,6 +389,44 @@ function get_recent_blog_posts(PDO $pdo, int $excludeId = 0, int $limit = 4): ar
     return $stmt->fetchAll();
 }
 
+// ── Blog categories ──
+// The tabs on /blog and the Category picker in Admin → Blogs. Add a line to
+// add a tab; the key is stored in blogs.category and used in /blog?category=.
+const BLOG_CATEGORIES = [
+    'ai-driven'     => 'AI Driven',
+    'erp-solutions' => 'ERP Solutions',
+    'ecommerce'     => 'Ecommerce',
+];
+
+/** The label for a stored category key, or '' when the post has none (or an unknown one). */
+function blog_category_label(?string $key): string
+{
+    return BLOG_CATEGORIES[(string) $key] ?? '';
+}
+
+/**
+ * Add blogs.category if this database doesn't have it yet (migration 039),
+ * so the tabs work without a manual migration step. Must never take the site
+ * down: on failure the blog just shows without categories.
+ */
+function blog_ensure_category_column(PDO $pdo): bool
+{
+    static $ok = null;
+    if ($ok !== null) {
+        return $ok;
+    }
+    try {
+        if (!migration_column_exists($pdo, 'blogs', 'category')) {
+            $pdo->exec("ALTER TABLE blogs ADD COLUMN category VARCHAR(40) NOT NULL DEFAULT '' AFTER excerpt, ADD KEY idx_blog_category (category)");
+        }
+        $ok = true;
+    } catch (PDOException $e) {
+        error_log('blog_ensure_category_column failed: ' . $e->getMessage());
+        $ok = false;
+    }
+    return $ok;
+}
+
 /** Settings for the site-wide "on open" consultation popup, admin-managed via admin/popup.php. */
 function get_site_popup(PDO $pdo): array
 {

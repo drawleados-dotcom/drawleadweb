@@ -100,10 +100,17 @@ if ($seoGone) {
 
 // ── Blog routes ──
 if ($uri === '/blog') {
+    $hasBlogCategories = blog_ensure_category_column($pdo);
     $posts = $pdo->query(
-        "SELECT id, title, slug, excerpt, featured_image, featured_image_alt, created_at
+        "SELECT id, title, slug, excerpt, featured_image, featured_image_alt, created_at"
+        . ($hasBlogCategories ? ', category' : '') . "
          FROM blogs WHERE status = 'published' ORDER BY created_at DESC"
     )->fetchAll();
+    // Tab picked from a shared link (/blog?category=ai-driven); the page itself filters in place.
+    $activeBlogCategory = $_GET['category'] ?? '';
+    if (!is_string($activeBlogCategory) || !isset(BLOG_CATEGORIES[$activeBlogCategory])) {
+        $activeBlogCategory = '';
+    }
 
     $seo = [
         'title' => get_setting($pdo, 'blog_meta_title', 'Blog | Drawlead'),

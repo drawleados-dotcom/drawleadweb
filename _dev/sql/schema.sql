@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS blogs (
   og_description    VARCHAR(320) NOT NULL DEFAULT '',
   og_image          VARCHAR(255) NOT NULL DEFAULT '',
   excerpt           VARCHAR(400) NOT NULL DEFAULT '',
+  category          VARCHAR(40)  NOT NULL DEFAULT '',     -- key in BLOG_CATEGORIES (includes/bootstrap.php); '' = none
   content           LONGTEXT,
   featured_image    VARCHAR(255) NOT NULL DEFAULT '',
   featured_image_alt VARCHAR(190) NOT NULL DEFAULT '',
@@ -60,6 +61,7 @@ CREATE TABLE IF NOT EXISTS blogs (
   author_id         INT NULL,
   created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_blog_category (category),
   FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

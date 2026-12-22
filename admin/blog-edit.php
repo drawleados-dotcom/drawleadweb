@@ -1,12 +1,13 @@
 <?php
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_blogs_access($pdo);
+blog_ensure_category_column($pdo);
 
 $u = current_user();
 $id = (int) ($_GET['id'] ?? 0);
 $post = [
     'id' => 0, 'title' => '', 'slug' => '', 'meta_title' => '', 'meta_description' => '',
-    'excerpt' => '', 'content' => '', 'featured_image' => '', 'featured_image_alt' => '',
+    'excerpt' => '', 'category' => '', 'content' => '', 'featured_image' => '', 'featured_image_alt' => '',
     'status' => 'draft', 'scheduled_at' => null,
     'focus_keyword' => '', 'canonical_url' => '', 'robots_index' => 'index', 'robots_follow' => 'follow',
     'og_title' => '', 'og_description' => '', 'og_image' => '',
@@ -35,6 +36,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $metaTitle = trim($_POST['meta_title'] ?? '');
     $metaDescription = trim($_POST['meta_description'] ?? '');
     $excerpt = trim($_POST['excerpt'] ?? '');
+    $category = $_POST['category'] ?? '';
+    if (!is_string($category) || !isset(BLOG_CATEGORIES[$category])) {
+        $category = '';
+    }
     $content = sanitize_blog_html($_POST['content'] ?? '');
     $featuredImageAlt = trim($_POST['featured_image_alt'] ?? '');
     $focusKeyword = trim($_POST['focus_keyword'] ?? '');
@@ -117,26 +122,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$error) {
         if ($id) {
             $pdo->prepare(
-                'UPDATE blogs SET title=?, slug=?, meta_title=?, meta_description=?, excerpt=?, content=?,
+                'UPDATE blogs SET title=?, slug=?, meta_title=?, meta_description=?, excerpt=?, category=?, content=?,
                  featured_image=?, featured_image_alt=?, status=?, scheduled_at=?,
                  focus_keyword=?, canonical_url=?, robots_index=?, robots_follow=?,
                  og_title=?, og_description=?, og_image=? WHERE id=?'
             )->execute([
-                $title, $slug, $metaTitle, $metaDescription, $excerpt, $content,
+                $title, $slug, $metaTitle, $metaDescription, $excerpt, $category, $content,
                 $featuredImage, $featuredImageAlt, $status, $scheduledAt,
                 $focusKeyword, $canonicalUrl, $robotsIndex, $robotsFollow,
                 $ogTitle, $ogDescription, $ogImage, $id,
             ]);
         } else {
             $stmt = $pdo->prepare(
-                'INSERT INTO blogs (title, slug, meta_title, meta_description, excerpt, content,
+                'INSERT INTO blogs (title, slug, meta_title, meta_description, excerpt, category, content,
                  featured_image, featured_image_alt, status, scheduled_at, author_id,
                  focus_keyword, canonical_url, robots_index, robots_follow,
                  og_title, og_description, og_image)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
-                $title, $slug, $metaTitle, $metaDescription, $excerpt, $content,
+                $title, $slug, $metaTitle, $metaDescription, $excerpt, $category, $content,
                 $featuredImage, $featuredImageAlt, $status, $scheduledAt, $u['id'],
                 $focusKeyword, $canonicalUrl, $robotsIndex, $robotsFollow,
                 $ogTitle, $ogDescription, $ogImage,
@@ -155,7 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $post = [
             'id' => $id, 'title' => $title, 'slug' => $slug,
             'meta_title' => $metaTitle, 'meta_description' => $metaDescription,
-            'excerpt' => $excerpt, 'content' => $content,
+            'excerpt' => $excerpt, 'category' => $category, 'content' => $content,
             'featured_image' => $featuredImage, 'featured_image_alt' => $featuredImageAlt,
             'status' => $status, 'scheduled_at' => $scheduledAt,
             'focus_keyword' => $focusKeyword, 'canonical_url' => $canonicalUrl,
@@ -193,6 +198,16 @@ include __DIR__ . '/includes/header.php';
       <label for="excerpt">Excerpt</label>
       <textarea id="excerpt" name="excerpt" rows="2" maxlength="400"><?= h($post['excerpt']) ?></textarea>
       <div class="field-hint">Short summary shown on the blog listing page.</div>
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">No category (shows under All Blogs only)</option>
+        <?php foreach (BLOG_CATEGORIES as $catKey => $catLabel): ?>
+        <option value="<?= h($catKey) ?>" <?= ($post['category'] ?? '') === $catKey ? 'selected' : '' ?>><?= h($catLabel) ?></option>
+        <?php endforeach; ?>
+      </select>
+      <div class="field-hint">The tab this post appears under on the blog page. Every post also shows under All Blogs.</div>
     </div>
     <div class="field">
       <label>Content</label>
