@@ -63,6 +63,30 @@ if (is_string($siteFavicon) && $siteFavicon !== '') {
 @font-face{font-family:'Montserrat';font-style:normal;font-weight:300 900;font-display:swap;src:url(/assets/fonts/montserrat-rupee.woff2) format('woff2');unicode-range:U+20B9}
 </style>
 <?php
+// Fast start, for pages listed here: the CSS comes inside the HTML (css_tag)
+// and Tag Manager, Analytics and Clarity download once the page has loaded (or
+// at the first tap, key or scroll, or after 4 s). Far from the server, as in
+// Google's PageSpeed test, those files otherwise arrive before the hero and
+// hold it back. Their queues exist from the start, so no event is lost.
+$fastStart = ($page['template'] ?? '') === 'digital-commerce';
+if ($fastStart):
+?>
+<script>
+(function(){
+    var q=[],on=false,ev=['pointerdown','keydown','scroll'];
+    function go(){
+        if(on)return;on=true;
+        ev.forEach(function(e){removeEventListener(e,go)});
+        q.forEach(function(u){var s=document.createElement('script');s.async=true;s.src=u;document.head.appendChild(s)});
+    }
+    window.dlTag=function(u){q.push(u)};
+    ev.forEach(function(e){addEventListener(e,go,{passive:true})});
+    addEventListener('load',function(){setTimeout(go,0)});
+    setTimeout(go,4000);
+})();
+</script>
+<?php endif;
+
 $gscTag = get_setting($pdo, 'gsc_verification_tag', '');
 if ($gscTag !== '') {
     echo $gscTag . "\n";
@@ -73,14 +97,22 @@ if ($gscTag !== '') {
 $gtmId = get_setting($pdo, 'gtm_container_id', '');
 if ($gtmId !== '' && empty($pcPreview)):
 ?>
+<?php if ($fastStart): ?>
+<script>window.dataLayer=window.dataLayer||[];dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});dlTag('https://www.googletagmanager.com/gtm.js?id=<?= h($gtmId) ?>');</script>
+<?php else: ?>
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','<?= h($gtmId) ?>');</script>
+<?php endif; ?>
 <?php endif;
 
 $gaId = get_setting($pdo, 'ga_measurement_id', '');
 // The admin's live page preview ($pcPreview, index.php) isn't a real visit.
 if ($gaId !== '' && empty($pcPreview)):
 ?>
+<?php if ($fastStart): ?>
+<script>dlTag('https://www.googletagmanager.com/gtag/js?id=<?= h($gaId) ?>');</script>
+<?php else: ?>
 <script async src="https://www.googletagmanager.com/gtag/js?id=<?= h($gaId) ?>"></script>
+<?php endif; ?>
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -93,6 +125,9 @@ $clarityId = get_setting($pdo, 'clarity_project_id', '');
 // Same guard as GA — the admin's live page preview ($pcPreview) isn't a real visit.
 if ($clarityId !== '' && empty($pcPreview)):
 ?>
+<?php if ($fastStart): ?>
+<script>window.clarity=window.clarity||function(){(clarity.q=clarity.q||[]).push(arguments)};dlTag('https://www.clarity.ms/tag/<?= h($clarityId) ?>');</script>
+<?php else: ?>
 <script type="text/javascript">
 (function(c,l,a,r,i,t,y){
     c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -101,12 +136,13 @@ if ($clarityId !== '' && empty($pcPreview)):
 })(window, document, "clarity", "script", "<?= h($clarityId) ?>");
 </script>
 <?php endif; ?>
+<?php endif; ?>
 <?php // Site-wide base styles (it used to be inline, from templates/partials/style.php): a cached file keeps 120 KB out of every page's HTML. ?>
-<link rel="stylesheet" href="<?= asset_url('/assets/site.css') ?>">
-<link rel="stylesheet" href="<?= asset_url('/assets/palette.css') ?>">
-<link rel="stylesheet" href="<?= asset_url('/assets/site-header.css') ?>">
-<link rel="stylesheet" href="<?= asset_url('/assets/footer-signoff.css') ?>">
-<link rel="stylesheet" href="<?= asset_url('/assets/site-faq.css') ?>">
+<?= css_tag('/assets/site.css', $fastStart) ?>
+<?= css_tag('/assets/palette.css', $fastStart) ?>
+<?= css_tag('/assets/site-header.css', $fastStart) ?>
+<?= css_tag('/assets/footer-signoff.css', $fastStart) ?>
+<?= css_tag('/assets/site-faq.css', $fastStart) ?>
 </head>
 <body>
 <?php if ($gtmId !== '' && empty($pcPreview)): ?>

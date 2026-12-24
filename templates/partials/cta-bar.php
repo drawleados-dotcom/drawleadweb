@@ -15,7 +15,7 @@
 $ctaBarHere = ($activePage ?? '') === 'eight-week-program';
 $ctaBarIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
 ?>
-<link rel="stylesheet" href="<?= asset_url('/assets/cta-bar.css') ?>">
+<?= css_tag('/assets/cta-bar.css', !empty($fastStart)) ?>
 <div class="cta-bar" data-cta-bar data-book-where="Call bar" role="complementary" aria-label="Book a strategy call">
   <?= $ctaBarHere ? '<span class="cta-bar__t">' : '<a class="cta-bar__t" href="/8-week-program">' ?><i><?= $ctaBarIc ?><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><span><b>8-Week <span class="cta-bar__long">Implementation </span>Program</b><small>Start with a business strategy call</small></span><?= $ctaBarHere ? '</span>' : '</a>' ?>
   <a class="cta-bar__btn" href="/book" data-book><span>Book My Call</span><?= $ctaBarIc ?><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

@@ -85,6 +85,23 @@ function asset_url(string $path): string
     return $mtime === false ? $path : $path . '?v=' . $mtime;
 }
 
+/**
+ * A stylesheet from /assets: a <link>, or with $inline its contents in a
+ * <style>. Inline suits a landing page whose visitors mostly come once: far
+ * from the server every linked file costs a round trip before anything shows.
+ * Files with relative url()s must stay linked.
+ */
+function css_tag(string $path, bool $inline = false): string
+{
+    $file = __DIR__ . '/../' . ltrim($path, '/');
+    $css = $inline && is_file($file) ? file_get_contents($file) : false;
+    $css = is_string($css) ? preg_replace('~/\*.*?\*/~s', '', $css) : null;
+
+    return $css === null
+        ? '<link rel="stylesheet" href="' . h(asset_url($path)) . '">' . "\n"
+        : '<style>' . $css . "</style>\n";
+}
+
 /** Read a value from the settings table (GA id, GSC tag, etc). */
 function get_setting(PDO $pdo, string $key, string $default = ''): string
 {

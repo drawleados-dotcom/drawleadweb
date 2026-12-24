@@ -150,8 +150,8 @@ $dcProjects = [
 // a small ring, used on the jewellery screens
 $dcRing = fn (string $fill = '#F8E6D6'): string => '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect width="120" height="120" rx="18" fill="' . $fill . '"/><ellipse cx="60" cy="98" rx="26" ry="4" fill="rgba(15,58,36,.08)"/><circle cx="60" cy="70" r="24" fill="none" stroke="#b8803e" stroke-width="6"/><path d="M50 40l10-12 10 12-10 8z" fill="#fff" stroke="#b8803e" stroke-width="2.5" stroke-linejoin="round"/></svg>';
 ?>
-<link rel="stylesheet" href="<?= asset_url('/assets/home10.css') ?>">
-<link rel="stylesheet" href="<?= asset_url('/assets/dcom.css') ?>">
+<?= css_tag('/assets/home10.css', true) ?>
+<?= css_tag('/assets/dcom.css', true) ?>
 <script>document.documentElement.classList.add('js')</script>
 
 <div class="h10 dc">
