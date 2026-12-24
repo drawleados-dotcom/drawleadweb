@@ -58,12 +58,12 @@
   jumpMoved();
 
   /* ---------- heading text reveal: words rise one by one from behind a mask ----------
-     Section headings (not the home or Digital Commerce hero, which are on
+     Section headings (not the home, Digital Commerce or AI hero, which are on
      screen before this runs and would blink out, not the flipping problems heading) are
      split into words client-side, so the HTML and the admin editor keep the
      plain text. Highlighted spans stay intact; their words are split inside. */
   if (!reduce && !preview && hasIO) {
-    const heads = $$('section:not(.hero) h2, .ahero h1, .bsh h1').filter((h) => !h.closest('.dc-hero') && !h.classList.contains('pb-h2') && !h.querySelector('[data-flip]'));
+    const heads = $$('section:not(.hero) h2, .ahero h1, .bsh h1').filter((h) => !h.closest('.dc-hero,.ai-hero') && !h.classList.contains('pb-h2') && !h.querySelector('[data-flip]'));
     const wordIO = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('is-in'); wordIO.unobserve(e.target); }
     }), { threshold: 0.25, rootMargin: '0px 0px -8% 0px' });

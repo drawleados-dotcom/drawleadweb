@@ -68,7 +68,7 @@ if (is_string($siteFavicon) && $siteFavicon !== '') {
 // at the first tap, key or scroll, or after 4 s). Far from the server, as in
 // Google's PageSpeed test, those files otherwise arrive before the hero and
 // hold it back. Their queues exist from the start, so no event is lost.
-$fastStart = ($page['template'] ?? '') === 'digital-commerce';
+$fastStart = in_array($page['template'] ?? '', ['digital-commerce', 'ai-automation'], true);
 if ($fastStart):
 ?>
 <script>

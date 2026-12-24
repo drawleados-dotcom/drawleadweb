@@ -220,8 +220,8 @@ foreach ($aiWeek as [$lbl, $pct, $col]) {
     $aiOff += $len;
 }
 ?>
-<link rel="stylesheet" href="<?= asset_url('/assets/home10.css') ?>">
-<link rel="stylesheet" href="<?= asset_url('/assets/aiauto.css') ?>">
+<?= css_tag('/assets/home10.css', true) ?>
+<?= css_tag('/assets/aiauto.css', true) ?>
 <script>document.documentElement.classList.add('js')</script>
 
 <div class="h10 ai">
