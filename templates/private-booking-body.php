@@ -4,6 +4,8 @@
  * popup (the .site-popup styles in assets/site.css), and beside it a slow,
  * self-advancing carousel of the homepage's case studies (includes/selected-work.php,
  * ordered in Admin → Selected Work; driven by assets/private-booking.js).
+ * On phones a slim strip with a Book Now button takes the card's place; the button
+ * opens the same booking form.
  * The card's text is edited in Admin → Private Booking → Page Content.
  *
  * index.php sets $privateBookingPage (includes/private-booking.php). With it set,
@@ -20,6 +22,14 @@ $pbCaseTotal = count($pbCases);
 <link rel="stylesheet" href="<?= asset_url('/assets/private-booking.css') ?>">
 <main class="pbk<?= $pbCases ? ' pbk--cases' : '' ?>" data-book-where="Private booking page">
   <div class="pbk-grid">
+  <?php if ($pbCases): // phones: this strip instead of the card (private-booking.css shows one or the other) ?>
+  <div class="pbk-strip">
+    <h1 class="sr-only"><?= h($pb['title']) ?></h1>
+    <?php if ($pb['big_number'] !== '' || $pb['big_unit'] !== ''): ?><p class="pbk-strip__big"><b><?= h($pb['big_number']) ?></b> <?= h($pb['big_unit']) ?></p><?php endif; ?>
+    <p class="pbk-strip__k"><?= h($pb['panel_label'] !== '' ? $pb['panel_label'] : $pb['title']) ?></p>
+    <button type="button" data-book class="pbk-strip__btn">Book Now</button>
+  </div>
+  <?php endif; ?>
   <div class="site-popup site-popup--split open">
     <div class="site-popup-dialog">
       <div class="site-popup-image site-popup-art">

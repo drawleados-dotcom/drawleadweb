@@ -30,6 +30,29 @@
   .pbk--cases .site-popup-points{display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1.5rem}
 }
 
+/* Phones, with case studies on the page: a slim strip instead of the card. It stays
+   at the top while the page scrolls; Book Now opens the booking form. */
+.pbk-strip{display:none}
+@media(max-width:800px){
+  .pbk--cases{align-items:flex-start}
+  .pbk--cases .site-popup{display:none}
+  .pbk-strip{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:12px;min-width:0;padding:10px 10px 10px 16px;border:1px solid #b9dfca;border-radius:18px;background:#DAF1E5 radial-gradient(rgba(15,58,36,.1) 1px,transparent 1.4px) 0 0/18px 18px;box-shadow:0 14px 30px -18px rgba(10,19,16,.5);color:#0f3a24}
+  .pbk-strip p{margin:0}
+  .pbk-strip__big{flex:none;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;line-height:1;white-space:nowrap}
+  .pbk-strip__big b{font-size:32px;font-weight:800;letter-spacing:-.05em}
+  .pbk-strip__k{flex:1;min-width:0;color:#14613A;font-family:'Inter',system-ui,sans-serif;font-size:10.5px;font-weight:700;line-height:1.35;letter-spacing:.07em;text-transform:uppercase;overflow-wrap:anywhere}
+  .pbk-strip__btn{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#0f3a24;color:#fff;font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+  .pbk-strip__btn:active{background:#14613A}
+  .pbk-strip__btn:focus-visible{outline:2px solid #1d7a49;outline-offset:2px}
+}
+@media(max-width:360px){
+  .pbk-strip{gap:9px;padding-left:12px}
+  .pbk-strip__big{font-size:12px}
+  .pbk-strip__big b{font-size:26px}
+  .pbk-strip__k{font-size:9.5px;letter-spacing:.02em}
+  .pbk-strip__btn{padding:0 13px;font-size:13px}
+}
+
 /* ── Case study carousel ── */
 .pbk-cases{--a50:#EEF8F2;--a100:#DAF1E5;--a700:#14613A;display:flex;flex-direction:column;min-width:0;padding:22px;border:1px solid #e3e9e5;border-radius:24px;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.06),0 40px 80px -30px rgba(10,19,16,.45);font-family:'Inter',system-ui,sans-serif}
 .pbk-cases__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 4px 16px}
