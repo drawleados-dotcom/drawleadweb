@@ -91,20 +91,22 @@ html:not(.js) .h10 .hl{background-size:100% 100%}
 /* ---------- reveal ---------- */
 html.js .h10 .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
 html.js .h10 .reveal.is-in{opacity:1;transform:none}
-/* Hero entrances (home .hero, About .ahero, Business Systems .bz-hero) play from
+/* Hero entrances (home .hero, About .ahero, Business Systems .bz-hero,
+   Digital Commerce .dc-hero) play from
    the first paint instead of waiting for home10.js, which runs only once the
    whole page has loaded. Each page's largest hero element is its Largest
    Contentful Paint, which Chrome only counts once a fade-in has finished, so
    those show at once: the home headline and intro (their strike line and
-   highlight still draw in), the About photo, the Business Systems intro. The
+   highlight still draw in), the About photo, the Business Systems and Digital
+   Commerce intros. The
    smaller items rise in as before. The About headline keeps its word-by-word
    rise from home10.js. */
-html.js .h10 :is(.hero .reveal,.ahero__head>.reveal,.ahero__stage.reveal,.bz-hero .reveal){opacity:1;transform:none;filter:none;transition:none;animation:h10-rise .9s var(--ease) var(--d,0s) backwards}
-html.js .h10 :is(.hero,.ahero__head,.bz-hero) :is(p,span,ul,blockquote).reveal{animation-name:h10-rise-blur}
-html.js .h10 .hero__title :is(p,span).reveal,html.js .h10 p.hero__lede.reveal,html.js .h10 figure.ahero__stage.reveal,html.js .h10 p.bz-hero__lede.reveal{animation:none}
+html.js .h10 :is(.hero .reveal,.ahero__head>.reveal,.ahero__stage.reveal,.bz-hero .reveal,.dc-hero .reveal){opacity:1;transform:none;filter:none;transition:none;animation:h10-rise .9s var(--ease) var(--d,0s) backwards}
+html.js .h10 :is(.hero,.ahero__head,.bz-hero,.dc-hero) :is(p,span,ul,blockquote).reveal{animation-name:h10-rise-blur}
+html.js .h10 .hero__title :is(p,span).reveal,html.js .h10 p.hero__lede.reveal,html.js .h10 figure.ahero__stage.reveal,html.js .h10 p.bz-hero__lede.reveal,html.js .h10 p.dc-hero__lede.reveal{animation:none}
 @keyframes h10-rise{from{opacity:0;transform:translateY(26px)}}
 @keyframes h10-rise-blur{from{opacity:0;transform:translateY(26px);filter:blur(4px)}}
-@media (prefers-reduced-motion:reduce){html.js .h10 :is(.hero .reveal,.ahero__head>.reveal,.ahero__stage.reveal,.bz-hero .reveal){animation:none}}
+@media (prefers-reduced-motion:reduce){html.js .h10 :is(.hero .reveal,.ahero__head>.reveal,.ahero__stage.reveal,.bz-hero .reveal,.dc-hero .reveal){animation:none}}
 /* Sections after the first are laid out and painted only when they come near
    the screen. The page is long (about 2,900 elements); laying all of it out at
    load, again when each web font arrives, held back the hero (the page's LCP)
