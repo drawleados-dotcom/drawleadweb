@@ -89,8 +89,8 @@ $abSteps = [
         '<path class="ln flow" d="M58 70a42 42 0 0 1 72-29"/><path class="ln flow" d="M142 70a42 42 0 0 1-72 29" style="--d:.3s"/><path class="gl" d="M128.4 31.1L130 41L120.2 39.1"/><path class="gl" d="M71.6 108.9L70 99L79.8 100.9"/><rect class="c" x="72" y="48" width="56" height="46" rx="13"/><rect class="gs2 rise" x="82" y="72" width="8" height="14" rx="2.5"/><rect class="gs2 rise" x="96" y="66" width="8" height="20" rx="2.5" style="--d:.2s"/><rect class="g rise" x="110" y="57" width="8" height="29" rx="2.5" style="--d:.4s"/>'],
 ];
 ?>
-<link rel="stylesheet" href="<?= asset_url('/assets/home10.css') ?>">
-<link rel="stylesheet" href="<?= asset_url('/assets/about.css') ?>">
+<?= css_tag('/assets/home10.css', true) ?>
+<?= css_tag('/assets/about.css', true) ?>
 <script>document.documentElement.classList.add('js')</script>
 
 <div class="h10 ab">
@@ -108,7 +108,7 @@ $abSteps = [
       <p class="lede ahero__lede reveal" style="--d:.26s">Behind every growing business are people making decisions, solving problems, managing teams and keeping things moving.</p>
     </div>
     <figure class="ahero__stage reveal" style="--d:.34s">
-      <?= $abImg('hero.webp', 'People standing together under a green magnet arch, with scattered software on one side and the same tools lined up and connected on the other', 2000, 940, 'fetchpriority="high" data-drift') ?>
+      <?= $abImg('hero.webp', 'People standing together under a green magnet arch, with scattered software on one side and the same tools lined up and connected on the other', 2000, 940, 'fetchpriority="high" data-drift srcset="' . asset_url('/assets/about/hero-1400.webp') . ' 1400w, ' . asset_url('/assets/about/hero.webp') . ' 2400w" sizes="(max-width:720px) 170vw, 100vw"') ?>
 
       <figcaption class="ahero__noise">
         <p>But somewhere along the way, technology can make things more complicated.</p>

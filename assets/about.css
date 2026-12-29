@@ -72,7 +72,7 @@ html.js .ab .ahero__stage.reveal:not(.is-in) .ahero__noise li{opacity:0;transfor
 .ab .belief__b{margin-top:12px;font-size:clamp(1.7rem,2.6vw,2.35rem);line-height:1.15;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
 .ab .belief__c{margin-top:20px;padding-top:20px;border-top:1px solid rgba(11,13,12,.12);color:var(--t-ink)}
 .ab .bigline{max-width:21em;margin:clamp(72px,9vw,132px) auto 0;text-align:center;font-size:clamp(1.9rem,4.3vw,3.9rem);line-height:1.12;font-weight:700;letter-spacing:-.04em;text-wrap:balance}
-.ab .bigline .w{color:#cfd8d3;transition:color .35s linear}
+.ab .bigline .w{color:#87918c;transition:color .35s linear}
 .ab .bigline .w.on{color:var(--ink)}
 
 /* ---------- 03 story ----------
@@ -309,7 +309,7 @@ html.js .ab .rhythm.is-in .rhythm__ln{stroke-dashoffset:0}
 .ab .cu h3{font-size:1.28rem;line-height:1.25;font-weight:700;letter-spacing:-.025em}
 .ab .cu p{margin-top:10px;font-size:.98rem;line-height:1.62;color:var(--t-ink);text-wrap:pretty}
 .ab .oneline{margin-top:clamp(56px,7vw,100px);padding:clamp(30px,3.6vw,48px) 0 clamp(40px,5vw,68px);border-top:1px solid var(--line-d)}
-.ab .oneline__k{text-align:center;margin-bottom:18px;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6fe0a4}
+.ab .oneline__k{background:var(--dark);text-align:center;margin-bottom:18px;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6fe0a4}
 .ab .marquee--line .marquee__track{--shift:-25%;--speed:42s}
 .ab .marquee--line li{display:flex;align-items:center;white-space:nowrap;font-size:clamp(2.1rem,5vw,4.6rem);line-height:1.15;font-weight:700;letter-spacing:-.04em}
 .ab .marquee--line li::after{content:"";width:.36em;height:.36em;margin:0 .48em;border-radius:50%;background:var(--t-mint)}
