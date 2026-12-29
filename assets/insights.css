@@ -1,0 +1,62 @@
+/* /insights and /insights/{slug}: only what the blog's look (blog-modern.css) doesn't have. */
+.insights-page .in-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- list ---------- */
+.h10.insights-page .journal-hero.in-hero{padding-bottom:64px}
+.insights-page .in-search{position:relative;z-index:1;display:flex;align-items:center;gap:10px;max-width:560px;padding:6px 6px 6px 20px;border:1px solid #d5e3da;border-radius:999px;background:#fff;box-shadow:0 14px 36px rgba(16,43,27,.07)}
+.insights-page .in-search:focus-within{border-color:#13834e;box-shadow:0 0 0 3px rgba(50,180,111,.18)}
+.insights-page .in-search svg{flex:none;width:18px;height:18px;color:#66716b}
+.insights-page .in-search input[type=search]{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;color:#151a18;font:inherit;font-size:16px}
+.insights-page .in-search button{height:44px;padding:0 22px;border:0;border-radius:999px;background:#151a18;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s}
+.insights-page .in-search button:hover{background:#0a7146}
+.insights-page .in-search button:focus-visible,.insights-page .in-pages a:focus-visible{outline:2px solid #13834e;outline-offset:2px}
+.h10.insights-page .journal-content.in-list{padding-top:52px}
+.insights-page .in-results{margin:0 0 24px;font-size:22px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.insights-page .in-badge{position:absolute;left:14px;top:14px;padding:7px 12px;border-radius:999px;background:#fff;color:#0a7146;font-size:12px;font-weight:700;line-height:1;box-shadow:0 6px 18px rgba(16,43,27,.14)}
+.insights-page .in-pages{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:44px}
+.insights-page .in-pages a{display:grid;place-items:center;min-width:44px;height:44px;padding:0 14px;border:1px solid #e3e9e5;border-radius:999px;background:#fff;color:#35413a;font-size:14px;font-weight:700;text-decoration:none;transition:border-color .2s,color .2s}
+.insights-page .in-pages a:hover{border-color:#b6d9c4;color:#08784a}
+.insights-page .in-pages a[aria-current]{border-color:#0a7146;background:#0a7146;color:#fff}
+
+/* ---------- one insight ---------- */
+.insights-page .in-crumbs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;color:#8b968f;font-size:13px;font-weight:600}
+.insights-page .in-crumbs a{color:#4f5d55;text-decoration:none}
+.insights-page .in-crumbs a:hover{color:#08784a;text-decoration:underline}
+.h10.insights-page .journal-post-hero h1{font-size:clamp(32px,4.8vw,58px);line-height:1.1;overflow-wrap:break-word;text-wrap:balance}
+.insights-page .in-summary{max-width:720px;margin:0 auto 20px;color:#56635b;font-size:clamp(17px,1.7vw,20px);line-height:1.6;text-wrap:pretty}
+.insights-page .in-demo-cta{margin:0 0 34px}
+.insights-page .in-demo-btn{min-height:52px;padding:0 28px;text-decoration:none}
+.h10.insights-page .journal-post-image,.h10.insights-page .journal-post-image img{height:auto}
+.insights-page .in-note{margin-top:36px;padding:24px 26px;border:1px solid #d9ebe0;border-radius:18px;background:#f4faf6}
+.insights-page .in-note p{margin:0 0 18px;color:#46544c;font-size:15px;line-height:1.6}
+.insights-page .in-tags{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 0;padding:0;list-style:none}
+.insights-page .in-tags li{padding:7px 13px;border-radius:999px;background:#eef3f0;color:#4f5d55;font-size:13px;font-weight:600}
+.insights-page .jp-article .jp-back{width:100%}
+.insights-page .jp-prose .in-table{margin:1.8em 0;overflow-x:auto;border:1px solid #e3e9e5;border-radius:14px}
+.insights-page .jp-prose table{width:100%;min-width:420px;border-collapse:collapse;font-size:15px;line-height:1.5}
+.insights-page .jp-prose th,.insights-page .jp-prose td{padding:12px 16px;border-bottom:1px solid #e9eeeb;text-align:left;vertical-align:top}
+.insights-page .jp-prose th{background:#f4faf6;color:#151a18;font-weight:700}
+.insights-page .jp-prose tr:last-child>td{border-bottom:0}
+.insights-page .jp-prose td p,.insights-page .jp-prose th p{margin:0}
+.insights-page .jp-prose .insight-faq{margin:2em 0;border:1px solid #d9ebe0;border-radius:18px;background:#f7fbf8;padding:8px 26px 22px}
+.h10.insights-page .jp-prose .insight-faq h3{margin:0;padding:20px 0 8px;font-size:18px}
+.h10.insights-page .jp-prose .insight-faq h3:not(:first-of-type){margin-top:16px;border-top:1px solid #d9ebe0}
+.insights-page .jp-prose .insight-faq>:last-child{margin-bottom:0}
+.insights-page .in-preview{position:fixed;left:50%;bottom:18px;z-index:9999;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:11px 18px;border-radius:999px;background:#151a18;color:#fff;font-size:13px;font-weight:600;text-align:center}
+
+/* Tamil letters are taller than Latin ones, and bunch up with tight tracking */
+.insights-page :lang(ta){letter-spacing:0!important}
+html:lang(ta) .insights-page .journal-post-hero h1{font-size:clamp(28px,4vw,46px);line-height:1.32}
+html:lang(ta) .insights-page .jp-prose{line-height:1.95}
+html:lang(ta) .insights-page .jp-prose :is(h2,h3,h4){line-height:1.45}
+.insights-page .journal-card:lang(ta) h3{line-height:1.5}
+
+@media (max-width:600px){
+  .h10.insights-page .journal-hero.in-hero{padding-bottom:40px}
+  .h10.insights-page .journal-content.in-list{padding-top:32px;padding-bottom:72px}
+  .insights-page .in-search button{padding:0 18px}
+  .h10.insights-page .journal-post-hero{padding-top:118px}
+  .insights-page .in-demo-btn{width:100%}
+  .insights-page .in-note{padding:20px}
+  .insights-page .jp-prose .insight-faq{padding:4px 18px 18px}
+}

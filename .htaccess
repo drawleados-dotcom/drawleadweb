@@ -4,6 +4,14 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Uploaded demo pages contain other people's scripts. Only index.php may send
+  # them, with its sandbox header (includes/insights.php).
+  RewriteRule (^|/)uploads/insights-private(/|$) - [F,L]
+
+  # Keep the API key header, which some server setups drop before PHP.
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
   # admin.drawlead.com was the staging address until drawlead.com went live
   # (2026-11-27). It serves this same folder, so it sends every request to
   # drawlead.com and search engines see one site. .well-known stays reachable

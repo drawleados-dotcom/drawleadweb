@@ -9,12 +9,12 @@ require_admin();
 
 $s = seo_sitemap_settings($pdo);
 $error = '';
-$groups = ['home' => 'Home page', 'page' => 'Pages', 'blog' => 'Blog posts', 'case_study' => 'Case studies'];
+$groups = ['home' => 'Home page', 'page' => 'Pages', 'blog' => 'Blog posts', 'case_study' => 'Case studies', 'insight' => 'Insights'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
     $new = seo_sitemap_defaults();
-    foreach (['enabled', 'include_pages', 'include_blogs', 'include_case_studies', 'include_images'] as $k) {
+    foreach (['enabled', 'include_pages', 'include_blogs', 'include_case_studies', 'include_insights', 'include_images'] as $k) {
         $new[$k] = isset($_POST[$k]) ? 1 : 0;
     }
     foreach (array_keys($groups) as $g) {
@@ -89,6 +89,7 @@ include __DIR__ . '/includes/header.php';
       </div>
       <div>
         <label class="seo-switch-row"><input type="checkbox" name="include_case_studies" <?= $s['include_case_studies'] ? 'checked' : '' ?>><span><b>Case studies</b><span>/case-studies and every published case study.</span></span></label>
+        <label class="seo-switch-row"><input type="checkbox" name="include_insights" <?= $s['include_insights'] ? 'checked' : '' ?>><span><b>Insights</b><span>/insights and every published insight.</span></span></label>
         <label class="seo-switch-row"><input type="checkbox" name="include_images" <?= $s['include_images'] ? 'checked' : '' ?>><span><b>Image entries</b><span>Featured and case study images, so they can appear in Google Images.</span></span></label>
       </div>
     </div>

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_admin();
+require_once __DIR__ . '/../includes/insights.php'; // migration 040
 
 function migration_002_statements(): array
 {
@@ -957,11 +958,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($which === '038' || $which === 'all') {
         $toRun['038'] = migration_038_statements();
     }
+    if ($which === '040' || $which === 'all') {
+        $toRun['040'] = insights_migration_statements();
+    }
 
     foreach ($toRun as $name => $statements) {
         try {
             foreach ($statements as $sql) {
                 $pdo->exec($sql);
+            }
+            if ($name === '040') {
+                insights_add_menu_links($pdo);
             }
             $log[] = "Migration $name applied.";
         } catch (PDOException $e) {
@@ -1056,6 +1063,7 @@ $migration035Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template
 $migration036Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'ai-automation'")->fetchColumn() >= 1;
 $migration037Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'marketing-growth'")->fetchColumn() >= 1;
 $migration038Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'eight-week-program'")->fetchColumn() >= 1;
+$migration040Done = migration_table_exists($pdo, 'insight_log');
 
 $pageTitle = 'Run Migrations';
 $pageSub = 'One-time database updates for new features.';
@@ -1547,7 +1555,20 @@ include __DIR__ . '/includes/header.php';
   <?php endif; ?>
 </div>
 
-<?php if (!$migration038Done || !$migration037Done || !$migration036Done || !$migration035Done || !$migration034Done || !$migration033Done || !$migration032Done ||!$migration031Done || !$migration002Done ||!$migration003Done || !$migration004Done || !$migration005Done || !$migration006Done || !$migration007Done || !$migration008Done || !$migration009Done || !$migration010Done || !$migration011Done || !$migration012Done || !$migration013Done || !$migration014Done || !$migration015Done || !$migration016Done || !$migration017Done || !$migration018Done || !$migration019Done || !$migration020Done || !$migration021Done || !$migration022Done || !$migration023Done || !$migration024Done || !$migration025Done || !$migration026Done || !$migration027Done || !$migration028Done || !$migration029Done || !$migration030Done): ?>
+<div class="card">
+  <div class="card-title">040 — Insights</div>
+  <div class="card-desc">Creates the tables for Admin → Insights, its API and the public /insights pages, and adds an Insights link next to Blog in the header menu and the footer. Only adds tables: the blog and every other page stay as they are.</div>
+  <p style="margin-bottom:1rem"><span class="badge <?= $migration040Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration040Done ? 'Applied' : 'Pending' ?></span></p>
+  <?php if (!$migration040Done): ?>
+  <form method="post">
+    <?= csrf_field() ?>
+    <input type="hidden" name="run" value="040">
+    <button type="submit" class="btn btn-primary">Run Migration 040</button>
+  </form>
+  <?php endif; ?>
+</div>
+
+<?php if (!$migration040Done || !$migration038Done || !$migration037Done || !$migration036Done || !$migration035Done || !$migration034Done || !$migration033Done || !$migration032Done ||!$migration031Done || !$migration002Done ||!$migration003Done || !$migration004Done || !$migration005Done || !$migration006Done || !$migration007Done || !$migration008Done || !$migration009Done || !$migration010Done || !$migration011Done || !$migration012Done || !$migration013Done || !$migration014Done || !$migration015Done || !$migration016Done || !$migration017Done || !$migration018Done || !$migration019Done || !$migration020Done || !$migration021Done || !$migration022Done || !$migration023Done || !$migration024Done || !$migration025Done || !$migration026Done || !$migration027Done || !$migration028Done || !$migration029Done || !$migration030Done): ?>
 <div class="card">
   <form method="post">
     <?= csrf_field() ?>

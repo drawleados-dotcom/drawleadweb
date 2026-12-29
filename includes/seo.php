@@ -220,12 +220,14 @@ function seo_sitemap_defaults(): array
         'include_pages' => 1,
         'include_blogs' => 1,
         'include_case_studies' => 1,
+        'include_insights' => 1,
         'include_images' => 1,
         'exclude' => '',
         'home_priority' => '1.0', 'home_changefreq' => 'weekly',
         'page_priority' => '0.8', 'page_changefreq' => 'monthly',
         'blog_priority' => '0.6', 'blog_changefreq' => 'monthly',
         'case_study_priority' => '0.6', 'case_study_changefreq' => 'monthly',
+        'insight_priority' => '0.6', 'insight_changefreq' => 'monthly',
     ];
 }
 
@@ -377,8 +379,8 @@ function seo_json_ld(array $schema): string
     if ($json === false) {
         return '';
     }
-    // Never let a value close the <script> element.
-    $json = str_ireplace('</script', '<\/script', $json);
+    // Never let a value close the <script> element (\u003c is "<" to anything reading the JSON).
+    $json = str_replace('<', '\u003c', $json);
     return '<script type="application/ld+json">' . $json . "</script>\n";
 }
 
@@ -511,7 +513,7 @@ function seo_breadcrumb_schema(string $uri, string $pageTitle): ?array
     if (!$parts) {
         return null;
     }
-    $labels = ['blog' => 'Blog', 'case-studies' => 'Case Studies'];
+    $labels = ['blog' => 'Blog', 'case-studies' => 'Case Studies', 'insights' => 'Insights'];
     $items = [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => site_base_url() . '/']];
     $path = '';
     foreach ($parts as $i => $part) {
@@ -982,6 +984,23 @@ function seo_sitemap_entries(PDO $pdo, ?array $s = null): array
         }
     }
 
+    // Insights: published ones only. A demo's own /demo page is noindex, so only its insight page is listed.
+    if ($s['include_insights']) {
+        try {
+            require_once __DIR__ . '/insights.php';
+            $insights = insights_indexable($pdo);
+            if ($insights) {
+                $add('/insights', max(array_column($insights, 'updated_at')), 'page');
+            }
+            foreach ($insights as $r) {
+                $img = insight_image($pdo, $r['cover_upload_id']);
+                $add('/insights/' . $r['slug'], $r['updated_at'], 'insight', $img ? [['loc' => site_base_url() . $img['src'], 'title' => $r['cover_alt']]] : []);
+            }
+        } catch (Throwable $e) {
+            error_log('sitemap insights: ' . $e->getMessage()); // the rest of the sitemap must still work
+        }
+    }
+
     return $entries;
 }
 
@@ -1323,6 +1342,10 @@ function seo_path_exists(PDO $pdo, string $path): bool
         $stmt = $pdo->prepare("SELECT 1 FROM blogs WHERE slug = ? AND status = 'published'");
         $stmt->execute([$m[1]]);
         return (bool) $stmt->fetchColumn();
+    }
+    if ($path === '/insights' || str_starts_with($path, '/insights/')) {
+        require_once __DIR__ . '/insights.php';
+        return insights_ready($pdo) && ($path === '/insights' || insight_public_by_slug($pdo, (string) preg_replace('#/demo$#', '', substr($path, 10))) !== null);
     }
     if (preg_match('#^/case-studies/(.+)$#', $path, $m)) {
         try {

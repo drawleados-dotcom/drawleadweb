@@ -42,6 +42,12 @@ $sidebarCollapsed = !empty($sidebarCollapsed);
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         Blogs
       </a>
+      <?php if ($u && $u['role'] === 'admin'): ?>
+      <a class="side-link<?= $activeNav === 'insights' ? ' active' : '' ?>" href="insights.php">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
+        Insights
+      </a>
+      <?php endif; ?>
       <a class="side-link<?= $activeNav === 'case-studies' ? ' active' : '' ?>" href="case-studies.php">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-4 4"/></svg>
         Case Studies
@@ -107,6 +113,10 @@ $sidebarCollapsed = !empty($sidebarCollapsed);
       <a class="side-link<?= $activeNav === 'capabilities' ? ' active' : '' ?>" href="capabilities.php">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
         Core Capabilities
+      </a>
+      <a class="side-link<?= $activeNav === 'api-keys' ? ' active' : '' ?>" href="api-keys.php">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/></svg>
+        API keys
       </a>
       <a class="side-link<?= $activeNav === 'deployments' ? ' active' : '' ?>" href="deployments.php">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 11v6c0 1.66 4.03 3 9 3s9-1.34 9-3v-6"/></svg>

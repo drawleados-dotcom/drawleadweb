@@ -48,7 +48,11 @@ try {
     die('Site is temporarily unavailable. Please try again shortly.');
 }
 
-if (session_status() === PHP_SESSION_NONE) {
+function dl_start_session(): void
+{
+    if (session_status() !== PHP_SESSION_NONE) {
+        return;
+    }
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
@@ -57,6 +61,10 @@ if (session_status() === PHP_SESSION_NONE) {
         'samesite' => 'Lax',
     ]);
     session_start();
+}
+
+if (!defined('DL_NO_SESSION')) { // set by index.php for the API and demo files
+    dl_start_session();
 }
 
 /** Escape a string for safe HTML output. */
@@ -363,6 +371,9 @@ function pending_migrations_exist(PDO $pdo): bool
     }
     $stmt11 = $pdo->query("SELECT COUNT(*) FROM pages WHERE template IN ('privacy-policy', 'refund-policy', 'terms-and-conditions')");
     if ((int) $stmt11->fetchColumn() < 3) {
+        return true;
+    }
+    if (!migration_table_exists($pdo, 'insight_log')) {
         return true;
     }
     return false;
@@ -770,10 +781,11 @@ function seo_head_tags(array $seo): string
         $out .= '<meta name="twitter:image" content="' . h($ogImage) . "\">\n";
     }
 
+    if (!empty($seo['feed'])) {
+        $out .= '<link rel="alternate" type="application/rss+xml" title="Drawlead Insights" href="' . h($seo['feed']) . "\">\n";
+    }
     if (!empty($seo['schema'])) {
-        $out .= '<script type="application/ld+json">'
-              . json_encode($seo['schema'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
-              . "</script>\n";
+        $out .= seo_json_ld($seo['schema']);
     }
 
     return $out;

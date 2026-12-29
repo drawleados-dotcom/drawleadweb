@@ -30,6 +30,7 @@ $navSection = [
     'marketing-solutions' => 'solutions', 'crm-solution' => 'solutions', 'business-systems' => 'solutions', 'digital-commerce' => 'solutions', 'ai-automation' => 'solutions', 'marketing-growth' => 'solutions',
     'case-studies' => 'case-studies',
     'blog' => 'blog',
+    'insights' => 'insights',
 ][$activePage] ?? (strpos($activePage, 'industry-') === 0 ? 'industries' : '');
 $navPath = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/') ?: '/';
 $navIsCurrent = function (array $item) use (&$navIsCurrent, $navSection, $navPath): bool {

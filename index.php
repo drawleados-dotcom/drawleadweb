@@ -7,6 +7,12 @@
  * so editing a page's name/URL/meta fields in the admin changes the
  * live site immediately, the way WordPress permalinks work.
  */
+// The API and the files of an uploaded demo page never need a session. Without
+// one there is no cookie to set and browsers may keep the files.
+$rawPath = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
+if (preg_match('#^/api/v1(?:/|$)|^/insights/(?:preview/[^/]+|(?!preview/)[^/]+)/.#', $rawPath)) {
+    define('DL_NO_SESSION', true);
+}
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/os-leads.php';
 
@@ -17,6 +23,12 @@ $qrPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 if (strncasecmp($qrPath, '/q/', 3) === 0) {
     require_once __DIR__ . '/includes/qr-campaigns.php';
     qr_serve($pdo, substr($qrPath, 3));
+}
+
+// ── Insights API (includes/insights-api.php) ──
+if (preg_match('#^/api/v1(?:/|$)#', $rawPath)) {
+    require_once __DIR__ . '/includes/insights-api.php';
+    insights_api($pdo, rtrim($rawPath, '/'));
 }
 
 // No cron on shared hosting — flip any due scheduled posts to published
@@ -158,6 +170,11 @@ if (strpos($uri, '/blog/') === 0) {
     include __DIR__ . '/templates/blog-post-body.php';
     include __DIR__ . '/templates/layout-end.php';
     exit;
+}
+
+// ── Insights: /insights, /insights/{slug}, /insights/{slug}/demo and previews ──
+if ($uri === '/insights' || strpos($uri, '/insights/') === 0) {
+    include __DIR__ . '/includes/insights-routes.php'; // exits unless there is nothing at this address
 }
 
 // ── Case study routes ──
