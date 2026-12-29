@@ -120,8 +120,8 @@ foreach ($mgLine as $k => $v) {
 $mgPath = 'M' . implode(' L', $mgPts);
 $mgArea = $mgPath . ' L312 116 L8 116 Z';
 ?>
-<link rel="stylesheet" href="<?= asset_url('/assets/home10.css') ?>">
-<link rel="stylesheet" href="<?= asset_url('/assets/mgrowth.css') ?>">
+<?= css_tag('/assets/home10.css', true) ?>
+<?= css_tag('/assets/mgrowth.css', true) ?>
 <script>document.documentElement.classList.add('js')</script>
 
 <div class="h10 mg">
