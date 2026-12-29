@@ -66,3 +66,6 @@
 .ins-phone[data-empty] p{display:grid}
 @media(max-width:1150px){.ins-form{grid-template-columns:minmax(0,1fr)}.ins-side{position:static}}
 @media(max-width:600px){.ins-types{grid-template-columns:1fr}}
+
+.ins-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ins-live .ins-live__hint{margin:12px 0 0}

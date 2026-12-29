@@ -55,6 +55,8 @@ insights_admin_assets();
   <h2>Copy this key now</h2>
   <p>You will not see it again. Keep it like a password: anyone who has it can use the API.</p>
   <?= insights_copy_field('API key', $newKey) ?>
+  <?= insights_copy_field('API address', site_base_url() . '/api/v1') ?>
+  <p class="ins-live__hint">Paste both into the tool that will use them. It must send the key as <code>Authorization: Bearer &lt;key&gt;</code>, from its server and never from a web page.</p>
 </section>
 <?php endif; ?>
 <?php if ($error): ?><div class="alert alert-error" role="alert"><?= h($error) ?></div><?php endif; ?>
@@ -64,7 +66,7 @@ insights_admin_assets();
   <div class="card-desc">Use one key per tool, so you can revoke one without stopping the others.</div>
   <form method="post">
     <?= csrf_field() ?><input type="hidden" name="once" value="<?= h($_SESSION['api_key_once']) ?>">
-    <div class="field"><label for="name">Name</label><input type="text" id="name" name="name" maxlength="120" required value="<?= h($form['name']) ?>" placeholder="Instagram reel publisher"></div>
+    <div class="field"><label for="name">Name</label><input type="text" id="name" name="name" maxlength="120" required value="<?= h($form['name']) ?>" placeholder="Drawlead OS"></div>
     <div class="field"><span class="ins-label">This key may</span>
       <?php foreach (INSIGHT_SCOPES as $s => $label): ?>
       <label class="checkbox-row ins-scope"><input type="checkbox" name="scopes[]" value="<?= $s ?>" <?= in_array($s, $form['scopes'], true) ? 'checked' : '' ?>><?= h($label) ?> <code><?= $s ?></code></label>

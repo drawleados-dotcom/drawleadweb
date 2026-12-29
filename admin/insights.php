@@ -79,7 +79,7 @@ insights_admin_assets();
     </select>
     <button class="btn btn-ghost btn-sm">Search</button>
   </form>
-  <a href="insight-edit.php" class="btn btn-primary">+ Add new insight</a>
+  <div class="ins-actions"><a href="api-keys.php" class="btn btn-ghost">API keys</a><a href="insight-edit.php" class="btn btn-primary">+ Add new insight</a></div>
 </div>
 
 <nav class="page-tabs" aria-label="Status">
