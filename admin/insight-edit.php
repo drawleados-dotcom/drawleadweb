@@ -87,7 +87,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $file = $v['file_upload_id'] ? insight_upload($pdo, $v['file_upload_id']) : null;
-$preview = $file ? insight_preview_path($pdo, 'u', $file['id']) . '/demo' : '';
+$previewBase = $file ? insight_preview_path($pdo, 'u', $file['id']) : '';
+$preview = $file ? $previewBase . '/' . insight_page_main($file) : '';
 $categories = $pdo->query("SELECT DISTINCT category FROM insights WHERE category <> '' AND deleted_at IS NULL ORDER BY category")->fetchAll(PDO::FETCH_COLUMN);
 $sel = fn ($a, $b): string => $a === $b ? ' selected' : '';
 $bad = fn (string $f): string => $errorField === $f ? ' aria-invalid="true"' : '';
@@ -136,12 +137,12 @@ insights_admin_assets();
 
     <div class="card" data-for="demo">
       <div class="card-title">Web page</div>
-      <div class="card-desc">One .html file, or a .zip with index.html and its images, styles and scripts. Up to 25 MB.</div>
+      <div class="card-desc">A .zip with the whole website (pages, images, styles, scripts), as Claude makes it, or one .html file. Up to 25 MB.</div>
       <div class="ins-drop" data-upload="page">
         <input type="hidden" name="file_upload_id" value="<?= h($file['id'] ?? '') ?>" data-upload-id>
-        <label class="dropzone"><input type="file" accept=".html,.zip">
+        <label class="dropzone"><input type="file" accept=".zip,.html,application/zip,application/x-zip-compressed,text/html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-          <span class="dropzone-title" data-upload-title><?= $file ? 'Drop a new file here to replace it' : 'Drop the file here, or click to choose' ?></span>
+          <span class="dropzone-title" data-upload-title><?= $file ? 'Drop a new file here to replace it' : 'Drop the .zip or .html here, or click to choose' ?></span>
           <span class="dropzone-sub" data-upload-msg role="status"><?= $file ? h($file['filename'] . ', ' . round($file['size'] / 1048576, 2) . ' MB') : 'The preview appears as soon as it is uploaded.' ?></span></label>
         <progress max="100" value="0" hidden></progress>
       </div>
@@ -228,7 +229,7 @@ insights_admin_assets();
         <iframe title="Phone preview of the uploaded page" sandbox="allow-scripts allow-forms allow-popups" <?= $preview ? 'src="' . h($preview) . '"' : '' ?>></iframe>
         <p>Your page appears here after the upload.</p>
       </div>
-      <a class="row-link" id="insPhoneOpen" target="_blank" rel="noopener" href="<?= h($preview ?: '#') ?>">Open full size ↗</a>
+      <a class="row-link" id="insPhoneOpen" target="_blank" rel="noopener" href="<?= h($file ? $previewBase . '/demo' : '#') ?>">Open as visitors see it ↗</a>
     </div>
   </aside>
 </form>

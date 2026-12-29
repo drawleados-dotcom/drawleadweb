@@ -339,7 +339,8 @@ function api_upload_json(PDO $pdo, array $up): array
         $img = insight_image($pdo, $up['id']);
         return $out + ['url' => site_base_url() . $img['src'], 'width' => $img['w'], 'height' => $img['h']];
     }
-    return $out + ['preview_url' => site_base_url() . insight_preview_path($pdo, 'u', $up['id']) . '/demo'];
+    $base = site_base_url() . insight_preview_path($pdo, 'u', $up['id']);
+    return $out + ['preview_url' => $base . '/demo', 'page_url' => $base . '/' . insight_page_main($up)];
 }
 
 /** One insight as the API returns it. $full adds the body. */

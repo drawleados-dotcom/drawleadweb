@@ -61,8 +61,24 @@ Every insight in a reply has `id, slug, type, status, url, demo_url, preview_url
 
 - At most 25 MB per file.
 - A demo is one `.html` file, or a `.zip` with `index.html` and its files: html, css, js, json, webp, png, jpg, svg, woff2, mp4.
+- The zip opens with the `index.html` nearest the top, or with its only page if that has another name. Files can be in folders.
+- Notes and leftovers (`.md`, `.txt`, `.map`, `.ico`, README, LICENSE, hidden files) are ignored. Any other file type is refused.
+- The reply to the PUT has `preview_url` (inside the phone screen, as visitors see it) and `page_url` (the page alone).
 - A zip can hold up to 500 files and 80 MB when unpacked.
 - `size` must be the exact number of bytes.
+
+`demo_url` shows the page inside a phone screen with a "Book a consultation" bar, on every device.
+
+## Upload with one command
+
+`_dev/tools/upload-demo.py` does all the steps, so Claude Code can upload what it makes:
+
+```bash
+security add-generic-password -U -s drawlead-insights-api -a api -w   # once; asks for the key, hidden
+python3 _dev/tools/upload-demo.py organic.zip --title "Organic Store" --summary "One line about it"
+```
+
+It takes a zip, a folder or one `.html` file, and saves a draft. Add `--publish` to put it live, or `--replace ID` to swap the files of an existing demo.
 
 ## No doubles
 

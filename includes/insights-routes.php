@@ -7,9 +7,8 @@
  *   /insights                        the list (?q=, ?category=, ?page=)
  *   /insights/feed.xml               RSS
  *   /insights/{slug}                 one insight
- *   /insights/{slug}/demo            the uploaded page itself, in its sandbox
- *   /insights/{slug}/{file}          its assets: the page has no trailing slash,
- *                                    so "img/a.webp" in it resolves to here
+ *   /insights/{slug}/demo            the uploaded page in a phone screen, with a booking bar
+ *   /insights/{slug}/{file}          the uploaded page (index.html) and its files, in their sandbox
  *   /insights/preview/{token}[/…]    the same for a draft, by private link
  */
 require_once __DIR__ . '/insights.php';
@@ -91,7 +90,9 @@ if ($inRest !== null) {
         if ($inRow && !$inPreview) {
             insight_count_view($pdo, (int) $inRow['id'], 'demo_views');
         }
-        insight_serve_file($inUpload, '', $inPreview);
+        $inPageUrl = $inBase . '/' . insight_page_main($inUpload);
+        include __DIR__ . '/../templates/insight-demo-frame.php';
+        exit;
     }
     insight_serve_file($inUpload, $inRest, $inPreview);
 }

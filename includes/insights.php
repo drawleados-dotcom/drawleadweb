@@ -1130,6 +1130,9 @@ function insight_unpack_zip(string $zipFile, string $dir): void
                 throw $bad('The zip is password-protected. Create it without a password.');
             }
             $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+            if (preg_match('#(?:^|/)(?:\.|(?:readme|license|licence)$)#i', $name) || in_array($ext, ['md', 'txt', 'map', 'ico'], true)) {
+                continue; // notes and leftovers AI tools and editors add; the page works without them, so they are never stored
+            }
             if (!isset(INSIGHT_FILE_TYPES[$ext])) {
                 throw new InsightError('file_type_not_allowed', "The zip contains \"$name\". Only html, css, js, json, webp, png, jpg, svg, woff2 and mp4 files are allowed.", 'file', 415);
             }
@@ -1142,15 +1145,12 @@ function insight_unpack_zip(string $zipFile, string $dir): void
                 throw $bad('The zip has more than ' . INSIGHT_ZIP_MAX_FILES . ' files.');
             }
         }
-        // index.html at the top, or inside the one folder everything is in.
-        $strip = '';
-        if (!in_array('index.html', $files, true)) {
-            $tops = array_unique(array_map(fn ($n) => strstr($n, '/', true) ?: '', $files));
-            $top = count($tops) === 1 ? (string) reset($tops) : '';
-            if ($top === '' || !in_array("$top/index.html", $files, true)) {
-                throw $bad('The zip has no index.html at the top level.');
-            }
-            $strip = "$top/";
+        // Drop the one folder everything is in, if there is one.
+        $tops = array_unique(array_map(fn ($n) => strstr($n, '/', true) ?: '', $files));
+        $strip = count($tops) === 1 && reset($tops) !== '' ? reset($tops) . '/' : '';
+        $main = insight_pick_main(array_map(fn ($n) => substr($n, strlen($strip)), $files));
+        if ($main === null) {
+            throw $bad('The zip has no page to open first. Name the main page index.html and try again.');
         }
         $written = 0;
         foreach ($files as $i => $name) {
@@ -1172,9 +1172,34 @@ function insight_unpack_zip(string $zipFile, string $dir): void
             }
             insight_store_page_file($dir, substr($name, strlen($strip)), $data);
         }
+        if ($main !== 'index.html' && file_put_contents("$dir/.main", $main) === false) {
+            throw new RuntimeException("cannot write $dir/.main");
+        }
     } finally {
         $zip->close();
     }
+}
+
+/** The page a zip opens with: the index.html nearest the top, else the only .html nearest the top. Null when that is not clear. */
+function insight_pick_main(array $files): ?string
+{
+    $html = array_filter($files, fn ($n) => strtolower(pathinfo($n, PATHINFO_EXTENSION)) === 'html');
+    foreach ([array_filter($html, fn ($n) => strtolower(basename($n)) === 'index.html'), $html] as $set) {
+        if ($set) {
+            $depth = min(array_map(fn ($n) => substr_count($n, '/'), $set));
+            $set = array_values(array_filter($set, fn ($n) => substr_count($n, '/') === $depth));
+            return count($set) === 1 ? $set[0] : null;
+        }
+    }
+    return null;
+}
+
+/** That page's path, ready for a URL. Files keep their folders, so "../css/a.css" in it still works. */
+function insight_page_main(array $upload): string
+{
+    $f = INSIGHT_PRIVATE_DIR . 'pages/' . $upload['id'] . '/.main';
+    $main = is_file($f) ? (string) file_get_contents($f) : 'index.html';
+    return implode('/', array_map('rawurlencode', explode('/', $main)));
 }
 
 /** Check one demo file is what its name says, and write it (plus a gzip copy of text files, so nothing is compressed per visit). */

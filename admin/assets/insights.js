@@ -89,7 +89,7 @@
         if (kind === 'page') {
           var ph = $('insPhone');
           ph.removeAttribute('data-empty');
-          ph.querySelector('iframe').src = up.preview_url; $('insPhoneOpen').href = up.preview_url;
+          ph.querySelector('iframe').src = up.page_url; $('insPhoneOpen').href = up.preview_url;
           box.querySelector('[data-upload-title]').textContent = 'Drop a new file here to replace it';
         } else { img.src = up.url; img.hidden = false; clear.hidden = false; }
         check();
