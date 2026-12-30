@@ -123,8 +123,8 @@ $ewFaq = [
     ['How do we get started?', 'Book a business strategy call. We will understand your current operations, identify challenges and discuss whether the program is suitable for your business.'],
 ];
 ?>
-<link rel="stylesheet" href="<?= asset_url('/assets/home10.css') ?>">
-<link rel="stylesheet" href="<?= asset_url('/assets/ewk.css') ?>">
+<?= css_tag('/assets/home10.css', true) ?>
+<?= css_tag('/assets/ewk.css', true) ?>
 <script>document.documentElement.classList.add('js')</script>
 
 <div class="h10 ew">
