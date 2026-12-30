@@ -6,6 +6,7 @@
  * ordered in Admin → Selected Work; driven by assets/private-booking.js).
  * On phones a slim strip with a Book Now button takes the card's place; the button
  * opens the same booking form.
+ * The booking form opens by itself when the page loads; closing it shows the page.
  * The card's text is edited in Admin → Private Booking → Page Content.
  *
  * index.php sets $privateBookingPage (includes/private-booking.php). With it set,
@@ -21,6 +22,14 @@ $pbCaseTotal = count($pbCases);
 ?>
 <link rel="stylesheet" href="<?= asset_url('/assets/private-booking.css') ?>">
 <main class="pbk<?= $pbCases ? ' pbk--cases' : '' ?>" data-book-where="Private booking page">
+  <?php // The calendar opens by itself on arrival; closing it shows the page. The label is what Lead Source saves for these bookings. ?>
+  <button type="button" data-book id="pbk-auto-book" class="sr-only" aria-hidden="true" tabindex="-1" aria-label="Opened on arrival"></button>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var t = document.getElementById('pbk-auto-book');
+    if (t) t.click();
+  });
+  </script>
   <div class="pbk-grid">
   <?php if ($pbCases): // phones: this strip instead of the card (private-booking.css shows one or the other) ?>
   <div class="pbk-strip">
