@@ -209,8 +209,11 @@ if ($tab === 'content') {
 function pc_admin_edited_count(array $section, array $overrides): int
 {
     $n = 0;
-    foreach (array_keys($section['texts']) as $key) {
+    foreach ($section['texts'] as $key => $item) {
         $n += array_key_exists((string) $key, $overrides) ? 1 : 0;
+        foreach (array_keys($item['links']) as $hash) {
+            $n += array_key_exists('l' . $hash, $overrides) ? 1 : 0;
+        }
     }
     foreach (array_keys($section['images']) as $hash) {
         $n += array_key_exists('i' . $hash, $overrides) ? 1 : 0;
@@ -303,7 +306,7 @@ function pc_admin_row(array $section, array $overrides, bool $sortable, bool $hi
               || mb_strlen($value, 'UTF-8') > 60 || mb_strlen($item['text'], 'UTF-8') > 60;
           $rows = max(2, min(8, substr_count($value, "\n") + (int) ceil(mb_strlen($value, 'UTF-8') / 42)));
         ?>
-        <div class="pc-field<?= $isEdited ? ' is-edited' : '' ?>" data-pc-item="text:<?= h($key) ?>" data-pc-search="<?= h(mb_strtolower($item['text'] . ' ' . $value, 'UTF-8')) ?>">
+        <div class="pc-field<?= $isEdited ? ' is-edited' : '' ?>"<?= $item['linkable'] ? ' data-pc-linkable' : '' ?> data-pc-item="text:<?= h($key) ?>" data-pc-search="<?= h(mb_strtolower($item['text'] . ' ' . $value, 'UTF-8')) ?>">
           <label class="pc-label" for="pcf-<?= h($key) ?>">
             <?= h($item['kind']) ?><?php if (!$isBlock && $item['parts'] > 1): ?> · part <?= (int) $item['part'] ?> of <?= (int) $item['parts'] ?><?php endif; ?>
             <?php if ($item['hint'] !== ''): ?><code class="pc-hint"><?= h($item['hint']) ?></code><?php endif; ?>
@@ -324,6 +327,25 @@ function pc_admin_row(array $section, array $overrides, bool $sortable, bool $hi
           <?php if ($isEdited): ?>
             <div class="pc-help">Original: “<?= h($item['text']) ?>”. Clear the field to restore it.</div>
           <?php endif; ?>
+          <?php $linkNo = 0; $linkCount = count($item['links']); foreach ($item['links'] as $hash => $link):
+            $linkNo++;
+            $hash = (string) $hash;
+            $linkEdited = array_key_exists('l' . $hash, $overrides);
+            $linkValue = $linkEdited ? $overrides['l' . $hash] : $link['href'];
+            [$linkUrl, $linkNewTab] = pc_link_parts($linkValue);
+          ?>
+          <div class="pc-linkrow" data-pc-linkrow>
+            <label class="pc-label" for="pcl-<?= h($hash) ?>">
+              <?= $link['child'] !== null ? 'Link for “' . h(mb_strimwidth($link['text'], 0, 40, '…', 'UTF-8')) . '”' : 'Link' . ($linkCount > 1 ? ' ' . $linkNo . ' of ' . $linkCount : '') ?>
+              <?php if ($linkEdited): ?><span class="pc-edited">Edited</span><?php endif; ?>
+            </label>
+            <input type="text" class="pc-input" id="pcl-<?= h($hash) ?>" value="<?= h($linkUrl) ?>" list="pcPages" placeholder="<?= h(pc_link_parts($link['href'])[0]) ?>" autocomplete="off" spellcheck="false" data-pc-link-url>
+            <label class="pc-check"><input type="checkbox" data-pc-link-tab<?= $linkNewTab ? ' checked' : '' ?>> Open in a new tab</label>
+            <input type="hidden" name="pc_link[<?= h($hash) ?>]" value="<?= h($linkValue) ?>" data-pc-input data-pc-type="link" data-pc-key="<?= h($hash) ?>" data-pc-original="<?= h($link['href']) ?>">
+            <?php if ($link['book'] && !$linkEdited): ?><div class="pc-help">Opens the booking popup now. A new address replaces that.</div><?php endif; ?>
+            <?php if ($linkEdited): ?><div class="pc-help">Original: <?= h($link['href']) ?><?= $link['book'] ? ' (booking popup)' : '' ?>. Clear the box to restore it.</div><?php endif; ?>
+          </div>
+          <?php endforeach; ?>
         </div>
         <?php endforeach; ?>
 
@@ -544,6 +566,10 @@ include __DIR__ . '/includes/header.php';
     <?= csrf_field() ?>
     <input type="hidden" name="form" value="restore">
   </form>
+  <datalist id="pcPages">
+    <?php foreach ($pdo->query('SELECT * FROM pages ORDER BY slug')->fetchAll() as $p): if (($p['status'] ?? 'published') === 'draft') { continue; } ?><option value="<?= h($p['slug']) ?>"><?= h($p['name']) ?></option><?php endforeach; ?>
+    <option value="/blog">Blog</option><option value="/insights">Insights</option><option value="/case-studies">Case Studies</option><option value="/book">Book a call</option>
+  </datalist>
   <script type="application/json" id="pcData"><?= json_encode($editorData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
   <script src="<?= asset_url('/admin/assets/page-editor.js') ?>"></script>
   <?php endif; ?>

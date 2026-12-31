@@ -351,6 +351,20 @@ textarea.pc-input{resize:vertical}
 .pc-field.is-edited .pc-input{border-color:#9edcbc;background:#f6fcf9}
 .pc-help{font-size:11px;color:var(--g400);margin-top:4px;line-height:1.45}
 .pc-help b{color:var(--g600)}
+/* links in the page editor: the Link button on a text, its box, and address boxes */
+.pc-field-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.pc-linkbtn{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:26px;margin-bottom:5px;padding:3px 9px;border:1.5px solid var(--border);border-radius:7px;background:var(--white);font-family:var(--font);font-size:11px;font-weight:700;color:var(--g600);cursor:pointer}
+.pc-linkbtn svg{width:13px;height:13px}
+.pc-linkbtn:hover,.pc-linkbtn[aria-expanded="true"]{border-color:var(--blue);color:#0f7a4c}
+.pc-linkbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pc-linkbox{margin-top:6px;padding:12px;border:1.5px solid #9edcbc;border-radius:9px;background:#f6fcf9}
+.pc-linkbox .pc-input + .pc-label{margin-top:9px}
+.pc-linkbox .pc-input{background:var(--white)}
+.pc-linkbox-msg{margin:9px 0 0;font-size:12px;line-height:1.45;color:#b3261e}
+.pc-linkbox-msg:first-child{margin:0}
+.pc-linkbox-msg[hidden]{display:none}
+.pc-linkbox-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.pc-linkrow{margin-top:8px}
 .pc-hint{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--g400);background:var(--bg);padding:1px 6px;border-radius:4px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc-edited{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#0f7a4c;background:#e9f9f0;padding:2px 7px;border-radius:20px}
 .pc-count{font-size:9.5px;font-weight:700;letter-spacing:.03em;text-transform:none;color:var(--g500);background:var(--bg);padding:2px 7px;border-radius:20px}

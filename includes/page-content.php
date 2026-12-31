@@ -23,6 +23,12 @@
  *     original styled piece at that position, and a new line is a <br>.
  *   - a run: any other piece of text, edited on its own.
  *
+ * Links: words written as [words](https://… or /page) become a link, with
+ * " new tab" before the closing bracket to open one ([words](/page new tab)); a
+ * styled piece keeps its style inside one, [[OS]](/page). Text that already sits
+ * in a link or button can't hold another; for a link, its address is edited
+ * instead (an "l" item, keyed by section, original address and text).
+ *
  * Each item is keyed by its section plus a hash of its original text (or, for
  * an image, its original file path). If a developer later changes that text in
  * the template, the saved edit simply stops matching and the new template copy
@@ -66,6 +72,12 @@ const PC_INLINE_TAGS = [
 
 const PC_IMAGE_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
 const PC_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+/** Where a link may go: a web address, a page of this site, a #section, an email or a phone number. */
+const PC_LINK_URL = '(?:https?:\/\/|\/|#|mailto:|tel:)[^\s()<>"\[\]]*';
+
+/** [words](address) or [[styled words]](address new tab). page-editor.js has the same pattern. */
+const PC_LINK_TOKEN = '\[(?:\[[^\[\]\n]+\]|[^\[\]\n]+)\]\(' . PC_LINK_URL . '(?: new tab)?\)';
 
 /** Words shown in capitals in section names made from ids ("cta-mid" → "CTA Mid"). */
 const PC_ACRONYMS = ['cta', 'faq', 'erp', 'crm', 'ai', 'os', 'hr', 'seo', 'ui', 'api', 'roi', 'kpi'];
@@ -224,10 +236,56 @@ function pc_block_display(array $parts): string
     return trim($s, " \n");
 }
 
+function pc_link_hash(string $groupKey, string $href, string $text): string
+{
+    return substr(md5($groupKey . "\nlink\n" . $href . "\n" . $text), 0, 16);
+}
+
+/** "address" or "address new tab" → [address, opens in a new tab]. */
+function pc_link_parts(string $value): array
+{
+    $newTab = str_ends_with($value, ' new tab');
+    return [$newTab ? substr($value, 0, -8) : $value, $newTab];
+}
+
+/** A start tag <a …> pointed at an edited address (see pc_link_parts()). */
+function pc_link_tag(string $tag, string $value): string
+{
+    [$url, $newTab] = pc_link_parts($value);
+    return pc_set_attrs($tag, [
+        'href' => $url, 'target' => $newTab ? '_blank' : null, 'rel' => $newTab ? 'noopener' : null,
+        // data-book opens the booking popup instead of following the address
+        'data-book' => null, 'data-book-where' => null,
+    ]);
+}
+
+/** One [words](address) token as a link; just the words where a link can't go. $inner is their HTML. */
+function pc_inline_link(string $token, string $inner, bool $linkable): string
+{
+    [$url, $newTab] = pc_link_parts(substr($token, (int) strrpos($token, '](') + 2, -1));
+    return $linkable
+        ? '<a class="pc-link" href="' . h($url) . '"' . ($newTab ? ' target="_blank" rel="noopener"' : '') . '>' . $inner . '</a>'
+        : $inner;
+}
+
+/** HTML for an edited text run: plain text, with [words](address) as links. */
+function pc_text_html(string $value, bool $linkable): string
+{
+    $tokens = preg_split('/(' . PC_LINK_TOKEN . ')/u', $value, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if ($tokens === false) {
+        return h($value);
+    }
+    $out = '';
+    foreach ($tokens as $i => $tok) {
+        $out .= $i % 2 ? pc_inline_link($tok, h(substr($tok, 1, (int) strrpos($tok, '](') - 1)), $linkable) : h($tok);
+    }
+    return $out;
+}
+
 /** Inner HTML for a block from an edited value (see pc_block_display()). */
 function pc_block_html(array $block, string $value): string
 {
-    $tokens = preg_split('/(\[[^\[\]\n]*\]|\n)/u', $value, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+    $tokens = preg_split('/(' . PC_LINK_TOKEN . '|\[[^\[\]\n]*\]|\n)/u', $value, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
     if ($tokens === false) {
         $tokens = [$value];
     }
@@ -236,7 +294,20 @@ function pc_block_html(array $block, string $value): string
     $out = '';
     $k = 0;
     foreach ($tokens as $tok) {
-        if ($tok === "\n") {
+        if (preg_match('/^' . PC_LINK_TOKEN . '$/u', $tok)) {
+            $words = substr($tok, 1, (int) strrpos($tok, '](') - 1);
+            if ($count > 0 && $words[0] === '[') {
+                $c = $children[min($k, $count - 1)];
+                $k++;
+                $words = substr($words, 1, -1);
+                // A piece that is a link itself takes the new address; links can't nest.
+                $out .= preg_match('/^<a\s/i', $c['open'])
+                    ? pc_link_tag($c['open'], substr($tok, (int) strrpos($tok, '](') + 2, -1)) . h($words) . $c['close']
+                    : pc_inline_link($tok, $c['open'] . h($words) . $c['close'], $block['linkable']);
+            } else {
+                $out .= pc_inline_link($tok, h($words), $block['linkable']);
+            }
+        } elseif ($tok === "\n") {
             $out .= $block['br'] ?? '<br>';
         } elseif ($count > 0 && strlen($tok) >= 2 && $tok[0] === '[' && substr($tok, -1) === ']') {
             // More bracketed pieces than the template had reuse the last style.
@@ -254,7 +325,7 @@ function pc_block_html(array $block, string $value): string
  * Walk rendered template HTML and return every editable text run, text block
  * and image, grouped by section, with byte offsets for splicing.
  *
- * @return array{groups: array<string, array>, texts: list<array>, blocks: list<array>, images: list<array>}
+ * @return array{groups: array<string, array>, texts: list<array>, blocks: list<array>, images: list<array>, links: list<array>}
  */
 function pc_scan(string $html): array
 {
@@ -291,6 +362,21 @@ function pc_scan(string $html): array
         if ($stack) {
             $stack[count($stack) - 1]['complex'] = true;
         }
+    };
+
+    // The link an item sits in (if any), and whether its words may hold links of their own.
+    $linkInfo = function (array $chain): array {
+        $anchor = null;
+        $linkable = true;
+        foreach ($chain as $el) {
+            if ($el['name'] === 'a' || $el['name'] === 'button' || $el['name'] === 'option') {
+                $linkable = false;
+            }
+            if ($el['name'] === 'a') {
+                $anchor = ['start' => $el['open_start'], 'tag' => $el['open_tag']];
+            }
+        }
+        return ['anchor' => $anchor, 'linkable' => $linkable];
     };
 
     $pos = 0;
@@ -375,7 +461,7 @@ function pc_scan(string $html): array
                         'hint' => $hint,
                         'owner' => $ownerSeq,
                         'part' => $part,
-                    ];
+                    ] + $linkInfo($stack);
                 }
             }
         }
@@ -460,7 +546,7 @@ function pc_scan(string $html): array
                             'text' => $display,
                             'kind' => array_key_exists($name, PC_LABEL_TAGS) ? PC_LABEL_TAGS[$name] : 'Text',
                             'hint' => pc_class_hint($name, $el['class']),
-                        ];
+                        ] + $linkInfo(array_merge($stack, [$el]));
                     }
                 }
 
@@ -471,7 +557,7 @@ function pc_scan(string $html): array
                     // An empty styled piece (a decorative cursor, a spacer) would show
                     // as a bare "[]" — leave such an element as separate runs.
                     if ($plain && in_array($name, PC_INLINE_TAGS, true) && trim($inner) !== '') {
-                        $stack[$t]['children'][] = ['open' => $el['open_tag'], 'close' => substr($html, $lt, $pos - $lt)];
+                        $stack[$t]['children'][] = ['open' => $el['open_tag'], 'close' => substr($html, $lt, $pos - $lt), 'start' => $el['open_start'], 'inner' => $inner];
                         $stack[$t]['parts'][] = ['c', count($stack[$t]['children']) - 1, $inner];
                     } else {
                         $stack[$t]['all_inline'] = false;
@@ -591,7 +677,37 @@ function pc_scan(string $html): array
         $texts[$i]['parts'] = $t['owner'] !== null ? ($ownerParts[$t['owner']] ?? 1) : 1;
     }
 
-    return ['groups' => $groups, 'texts' => $texts, 'blocks' => $blocks, 'images' => $images];
+    // Existing links whose address can be edited: the one an item sits in, listed
+    // with the first item inside it, and any link among a block's styled pieces.
+    $links = [];
+    $seen = [];
+    $items = array_merge($texts, $blocks);
+    usort($items, fn ($a, $b) => $a['start'] <=> $b['start']);
+    foreach ($items as $it) {
+        $found = $it['anchor'] !== null ? [[$it['anchor']['start'], $it['anchor']['tag'], $it['text'], null]] : [];
+        foreach ($it['children'] ?? [] as $c => $child) {
+            if (preg_match('/^<a\s/i', $child['open'])) {
+                $found[] = [$child['start'], $child['open'], pc_normalize(html_entity_decode($child['inner'], ENT_QUOTES | ENT_HTML5, 'UTF-8')), $c];
+            }
+        }
+        foreach ($found as [$start, $tag, $text, $childIndex]) {
+            $attrs = pc_parse_attrs($tag);
+            $href = (string) pc_attr($attrs, 'href');
+            if ($href === '' || isset($seen[$start])) {
+                continue;
+            }
+            $seen[$start] = true;
+            $links[] = [
+                'hash' => pc_link_hash($it['group'], $href, $text),
+                'group' => $it['group'], 'item' => $it['key'], 'child' => $childIndex, 'item_start' => $it['start'],
+                'start' => $start, 'length' => strlen($tag), 'tag' => $tag, 'text' => $text,
+                'book' => pc_attr($attrs, 'data-book') !== null,
+                'href' => $href . (pc_attr($attrs, 'target') === '_blank' ? ' new tab' : ''),
+            ];
+        }
+    }
+
+    return ['groups' => $groups, 'texts' => $texts, 'blocks' => $blocks, 'images' => $images, 'links' => $links];
 }
 
 /**
@@ -616,9 +732,13 @@ function pc_sections(array $scan): array
         if (isset($s[$t['key']])) {
             $s[$t['key']]['count']++;
         } else {
-            $s[$t['key']] = $t + ['count' => 1];
+            $s[$t['key']] = $t + ['count' => 1, 'links' => []];
         }
         unset($s);
+    }
+    // "Explore Project" may be one text field on three buttons: each address is its own link.
+    foreach ($scan['links'] as $l) {
+        $sections[$l['group']]['texts'][$l['item']]['links'][$l['hash']] = $l;
     }
     foreach ($scan['images'] as $img) {
         $s = &$sections[$img['group']]['images'];
@@ -731,18 +851,35 @@ function page_content_apply(PDO $pdo, int $pageId, string $html, bool $preview =
         $scan = pc_scan($html);
         $edits = [];
 
+        // New addresses for existing links. Not in the preview, where links don't open.
+        $blockLinks = [];
+        foreach ($preview ? [] : $scan['links'] as $l) {
+            $value = $overrides['l' . $l['hash']] ?? null;
+            if ($value === null) {
+                continue;
+            }
+            if ($l['child'] !== null && isset($overrides[$l['item']])) {
+                $blockLinks[$l['item_start']][$l['child']] = $value; // the whole block is rewritten below
+            } else {
+                $edits[] = [$l['start'], $l['length'], pc_link_tag($l['tag'], $value)];
+            }
+        }
+
         foreach ($scan['texts'] as $t) {
             $value = $overrides[$t['key']] ?? null;
             if ($preview) {
-                $content = $value !== null ? h($value) : substr($html, $t['start'] + strlen($t['lead']), $t['length'] - strlen($t['lead']) - strlen($t['trail']));
+                $content = $value !== null ? pc_text_html($value, $t['linkable']) : substr($html, $t['start'] + strlen($t['lead']), $t['length'] - strlen($t['lead']) - strlen($t['trail']));
                 $edits[] = [$t['start'], $t['length'], $t['lead'] . '<!--pc:' . $t['key'] . '-->' . $content . '<!--/pc-->' . $t['trail']];
             } elseif ($value !== null) {
-                $edits[] = [$t['start'], $t['length'], $t['lead'] . h($value) . $t['trail']];
+                $edits[] = [$t['start'], $t['length'], $t['lead'] . pc_text_html($value, $t['linkable']) . $t['trail']];
             }
         }
 
         foreach ($scan['blocks'] as $b) {
             if (isset($overrides[$b['key']])) {
+                foreach ($blockLinks[$b['start']] ?? [] as $c => $value) {
+                    $b['children'][$c]['open'] = pc_link_tag($b['children'][$c]['open'], $value);
+                }
                 $edits[] = [$b['inner_start'], $b['inner_end'] - $b['inner_start'], pc_block_html($b, $overrides[$b['key']])];
             }
             if ($preview) {
@@ -909,6 +1046,18 @@ function pc_save_page(PDO $pdo, int $pageId, array $sections, array $post, array
     $postedAlts = $arr('pc_alt');
     $resets = $arr('pc_img_reset');
     $postedUrls = $arr('pc_img_url');
+    $postedLinks = $arr('pc_link');
+
+    foreach ($sections as $section) {
+        foreach ($section['texts'] as $item) {
+            foreach ($item['links'] as $hash => $link) {
+                $value = pc_normalize((string) ($postedLinks[$hash] ?? ''));
+                if ($value !== '' && $value !== $link['href'] && !preg_match('/^' . PC_LINK_URL . '(?: new tab)?$/u', $value)) {
+                    return ['error' => 'The link for “' . mb_strimwidth($link['text'], 0, 60, '…', 'UTF-8') . '” in “' . $section['label'] . '” must be a web address (https://…), a page on this site (/about-us), an email or a phone number.', 'changed' => 0];
+                }
+            }
+        }
+    }
 
     // New image per slot: an uploaded file wins over a pasted URL (e.g. one
     // copied from Admin → Media).
@@ -965,6 +1114,15 @@ function pc_save_page(PDO $pdo, int $pageId, array $sections, array $post, array
     foreach ($sections as $section) {
         foreach ($section['texts'] as $key => $item) {
             $key = (string) $key;
+            foreach ($item['links'] as $hash => $link) {
+                if (array_key_exists($hash, $postedLinks)) {
+                    $value = pc_normalize((string) $postedLinks[$hash]);
+                    $new = ($value === '' || $value === $link['href']) ? null : $value;
+                    // kind 'text': the column only knows text and images
+                    $set('l' . $hash, $section['key'], 'text', $link['href'], $new, $section['label'] . ' · link for “' . mb_strimwidth($link['text'], 0, 40, '…', 'UTF-8') . '”'
+                        . ($new === null ? ' (back to original)' : ': ' . $new));
+                }
+            }
             if (!array_key_exists($key, $postedTexts)) {
                 continue;
             }

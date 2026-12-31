@@ -37,6 +37,12 @@
   var IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
   var IMAGE_MAX = 5 * 1024 * 1024;
   var URL_RE = /^(https?:\/\/|\/)\S+$/i;
+  // [words](address) or [[styled words]](address new tab): same as PC_LINK_TOKEN
+  // in includes/page-content.php.
+  var LINK_URL = '(?:https?:\\/\\/|\\/|#|mailto:|tel:)[^\\s()<>"\\[\\]]*';
+  var LINK_TOKEN = '\\[(?:\\[[^\\[\\]\\n]+\\]|[^\\[\\]\\n]+)\\]\\(' + LINK_URL + '(?: new tab)?\\)';
+  var LINK_URL_RE = new RegExp('^' + LINK_URL + '$');
+  var LINK_RE = new RegExp('^' + LINK_TOKEN + '$');
 
   var device = 'desktop';
   var submitting = false;
@@ -157,12 +163,7 @@
     while ((c = walker.nextNode())) {
       if (c.data.indexOf('pc:') !== 0) continue;
       var key = c.data.slice(3);
-      var t = c.nextSibling;
-      if (!t || t.nodeType !== 3) {
-        t = doc.createTextNode('');
-        c.parentNode.insertBefore(t, c.nextSibling);
-      }
-      (textNodes[key] = textNodes[key] || []).push(t);
+      (textNodes[key] = textNodes[key] || []).push(c);
     }
     each(doc.querySelectorAll('[data-pc-block]'), function (el) {
       var k = el.getAttribute('data-pc-block');
@@ -271,7 +272,7 @@
     if (type === 'img') return (imgEls[key] || [])[0] || null;
     if (blockEls[key]) return blockEls[key][0];
     var t = (textNodes[key] || [])[0];
-    return t ? t.parentElement : null;
+    return t ? t.parentElement : null; // t: the <!--pc:key--> marker before the text
   }
 
   function scrollPreviewTo(el, where) {
@@ -327,13 +328,40 @@
     return v === '' ? (el.getAttribute('data-pc-original') || '') : v;
   }
 
-  function blockHtml(key, value) {
+  // Is this field's text free to hold links? (Not when it sits in a link or button.)
+  function linkable(el) { return !!el.closest('[data-pc-linkable]'); }
+
+  function tokenParts(token) {
+    var at = token.lastIndexOf('](');
+    var url = token.slice(at + 2, -1);
+    var tab = / new tab$/.test(url);
+    return { words: token.slice(1, at), url: tab ? url.slice(0, -8) : url, tab: tab };
+  }
+  function linkHtml(inner, canLink) { return canLink ? '<a class="pc-link" href="#">' + inner + '</a>' : inner; }
+
+  function textHtml(value, canLink) {
+    return value.split(new RegExp('(' + LINK_TOKEN + ')')).map(function (t, i) {
+      return i % 2 ? linkHtml(esc(tokenParts(t).words), canLink) : esc(t);
+    }).join('');
+  }
+
+  function blockHtml(key, value, canLink) {
     var b = blocks[key] || { c: [], br: null };
     var kids = b.c || [];
     var out = '', k = 0;
-    value.split(/(\[[^\[\]\n]*\]|\n)/).forEach(function (t) {
+    value.split(new RegExp('(' + LINK_TOKEN + '|\\[[^\\[\\]\\n]*\\]|\\n)')).forEach(function (t) {
       if (t === '') return;
-      if (t === '\n') {
+      if (LINK_RE.test(t)) {
+        var words = tokenParts(t).words;
+        if (kids.length && words.charAt(0) === '[') {
+          var s = kids[Math.min(k, kids.length - 1)];
+          k++;
+          var styled = s[0] + esc(words.slice(1, -1)) + s[1];
+          out += /^<a\s/i.test(s[0]) ? styled : linkHtml(styled, canLink);
+        } else {
+          out += linkHtml(esc(words), canLink);
+        }
+      } else if (t === '\n') {
         out += b.br || '<br>';
       } else if (kids.length && t.length >= 2 && t.charAt(0) === '[' && t.charAt(t.length - 1) === ']') {
         var c = kids[Math.min(k, kids.length - 1)];
@@ -350,13 +378,21 @@
     var type = el.getAttribute('data-pc-type');
     var key = el.getAttribute('data-pc-key');
     if (type === 'text') {
-      var v = effective(el);
-      (textNodes[key] || []).forEach(function (t) {
-        var m = /^(\s*)[\s\S]*?(\s*)$/.exec(t.nodeValue);
-        t.nodeValue = (m ? m[1] : '') + v + (m ? m[2] : '');
+      var v = textHtml(effective(el), linkable(el));
+      (textNodes[key] || []).forEach(function (marker) {
+        // Everything up to the closing <!--/pc--> is this field's text.
+        var n = marker.nextSibling;
+        while (n && !(n.nodeType === 8 && n.data === '/pc')) {
+          var next = n.nextSibling;
+          n.parentNode.removeChild(n);
+          n = next;
+        }
+        var tpl = doc.createElement('template');
+        tpl.innerHTML = v;
+        marker.parentNode.insertBefore(tpl.content, n);
       });
     } else if (type === 'block') {
-      var html = blockHtml(key, effective(el));
+      var html = blockHtml(key, effective(el), linkable(el));
       (blockEls[key] || []).forEach(function (b) { b.innerHTML = html; });
     } else if (type && type.indexOf('img-') === 0) {
       updateImage(key);
@@ -385,6 +421,166 @@
       if (altText !== null) img.setAttribute('alt', altText);
     });
   }
+
+  // ── Links ───────────────────────────────────────────────────────────────
+  // What people type → an address: "drawlead.com" gets https://, an email mailto:.
+  function toAddress(s) {
+    s = s.trim();
+    if (s === '') return '';
+    if (/^[^\s@\/:]+@[^\s@\/]+\.[^\s@\/]+$/.test(s)) s = 'mailto:' + s;
+    else if (/^\+?[\d][\d\s-]{6,}$/.test(s)) s = 'tel:' + s.replace(/[\s-]/g, '');
+    else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+([\/?#]|$)/i.test(s)) s = 'https://' + s;
+    s = s.replace(/^https?:/i, function (m) { return m.toLowerCase(); });
+    return s.replace(/[\s()<>"\[\]]/g, function (c) { return '%' + ('0' + c.charCodeAt(0).toString(16)).slice(-2).toUpperCase(); });
+  }
+  var ADDRESS_HELP = 'Type a web address (https://…), a page on this site (/about-us), an email or a phone number.';
+
+  // Address boxes of links that are already on the page.
+  each(form.querySelectorAll('[data-pc-linkrow]'), function (row) {
+    var url = row.querySelector('[data-pc-link-url]');
+    var tab = row.querySelector('[data-pc-link-tab]');
+    var field = row.querySelector('[data-pc-type="link"]');
+    function sync() {
+      var a = toAddress(url.value);
+      field.value = a === '' ? field.getAttribute('data-pc-original') : a + (tab.checked ? ' new tab' : '');
+      refreshState();
+    }
+    url.addEventListener('input', sync);
+    tab.addEventListener('change', sync);
+    url.addEventListener('blur', function () { if (url.value.trim() !== '') url.value = toAddress(url.value); });
+  });
+
+  // "Link" button on every text that can hold links: turns the selected words into one.
+  var openLinkBox = null;
+  function closeLinkBox() {
+    if (!openLinkBox) return;
+    openLinkBox.btn.setAttribute('aria-expanded', 'false');
+    openLinkBox.box.remove();
+    openLinkBox = null;
+  }
+
+  // The words to link: an existing link around the cursor, else the selection,
+  // widened to a whole [styled piece] when it is inside one.
+  function linkTarget(field) {
+    var v = field.value, from = field.selectionStart, to = field.selectionEnd, m;
+    var links = new RegExp(LINK_TOKEN, 'g');
+    while ((m = links.exec(v))) {
+      if (from >= m.index && to <= m.index + m[0].length && (from !== to || (from > m.index && from < m.index + m[0].length))) {
+        var p = tokenParts(m[0]);
+        return { from: m.index, to: m.index + m[0].length, words: p.words, url: p.url, tab: p.tab, existing: true };
+      }
+      if (from < m.index + m[0].length && to > m.index && from !== to) return { error: 'Part of that is already a link. Select only the link, or other words.' };
+    }
+    if (from !== to && field.getAttribute('data-pc-type') === 'block') {
+      var pieces = /\[[^\[\]\n]*\]/g;
+      while ((m = pieces.exec(v))) {
+        if (from >= m.index && to <= m.index + m[0].length) { from = m.index; to = m.index + m[0].length; break; }
+      }
+    }
+    while (from < to && /\s/.test(v.charAt(from))) from++;
+    while (to > from && /\s/.test(v.charAt(to - 1))) to--;
+    var words = v.slice(from, to);
+    if (words !== '' && !/^(\[[^\[\]\n]+\]|[^\[\]\n]+)$/.test(words)) {
+      return { error: 'Select words on one line, either inside or outside the [brackets].' };
+    }
+    return { from: from, to: to, words: words, url: '', tab: false, existing: false };
+  }
+
+  function openLink(field, btn) {
+    var again = openLinkBox && openLinkBox.btn === btn;
+    closeLinkBox();
+    if (again) { field.focus(); return; }
+    var t = linkTarget(field);
+    var id = field.id + '-link';
+    var box = document.createElement('div');
+    box.className = 'pc-linkbox';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Link');
+    if (t.error) {
+      box.innerHTML = '<p class="pc-linkbox-msg" role="alert">' + esc(t.error) + '</p>';
+    } else {
+      var styled = t.words.charAt(0) === '[';
+      box.innerHTML =
+        '<label class="pc-label" for="' + id + '-t">Text</label>' +
+        '<input type="text" class="pc-input" id="' + id + '-t" autocomplete="off" placeholder="Words to show">' +
+        '<label class="pc-label" for="' + id + '-u">Link to</label>' +
+        '<input type="text" class="pc-input" id="' + id + '-u" list="pcPages" autocomplete="off" spellcheck="false" placeholder="https://… or pick a page">' +
+        '<label class="pc-check"><input type="checkbox"> Open in a new tab</label>' +
+        '<p class="pc-linkbox-msg" role="alert" hidden></p>' +
+        '<div class="pc-linkbox-actions"><button type="button" class="btn btn-primary btn-sm" data-act="ok">' + (t.existing ? 'Update link' : 'Add link') + '</button>' +
+        (t.existing ? '<button type="button" class="btn btn-ghost btn-sm" data-act="remove">Remove link</button>' : '') +
+        '<button type="button" class="btn btn-ghost btn-sm" data-act="cancel">Cancel</button></div>';
+      var words = box.querySelector('#' + id + '-t');
+      var url = box.querySelector('#' + id + '-u');
+      var tab = box.querySelector('input[type=checkbox]');
+      var msg = box.querySelector('.pc-linkbox-msg');
+      words.value = styled ? t.words.slice(1, -1) : t.words;
+      url.value = t.url;
+      tab.checked = t.tab;
+      var put = function (s) {
+        var v = field.value;
+        var before = v.slice(0, t.from), after = v.slice(t.to);
+        // New words typed at the cursor keep a space from their neighbours.
+        if (t.from === t.to) {
+          if (/\S$/.test(before)) s = ' ' + s;
+          if (/^[^\s.,;:!?)]/.test(after)) s += ' ';
+        }
+        field.value = before + s + after;
+        closeLinkBox();
+        field.focus({ preventScroll: true });
+        field.setSelectionRange(t.from, t.from + s.length);
+        pushToPreview(field);
+        refreshState();
+      };
+      var apply = function () {
+        var w = oneLine(words.value.replace(/[\[\]]/g, ''));
+        var a = toAddress(url.value);
+        var err = w === '' ? 'Type the words to show.' : LINK_URL_RE.test(a) ? '' : ADDRESS_HELP;
+        msg.textContent = err;
+        msg.hidden = err === '';
+        if (err) { (w === '' ? words : url).focus(); return; }
+        put('[' + (styled ? '[' + w + ']' : w) + '](' + a + (tab.checked ? ' new tab' : '') + ')');
+      };
+      box.addEventListener('click', function (e) {
+        var act = e.target.getAttribute('data-act');
+        if (act === 'ok') apply();
+        else if (act === 'remove') put(t.words);
+        else if (act === 'cancel') { closeLinkBox(); field.focus(); }
+      });
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.type === 'text') { e.preventDefault(); apply(); }
+      });
+      setTimeout(function () { (words.value ? url : words).focus(); }, 0);
+    }
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeLinkBox(); field.focus(); } });
+    field.parentNode.insertBefore(box, field.nextSibling);
+    btn.setAttribute('aria-expanded', 'true');
+    openLinkBox = { btn: btn, box: box };
+  }
+
+  each(form.querySelectorAll('[data-pc-linkable]'), function (item) {
+    var field = item.querySelector('[data-pc-type="text"], [data-pc-type="block"]');
+    if (!field) return;
+    var head = document.createElement('div');
+    head.className = 'pc-field-head';
+    var label = item.querySelector('.pc-label');
+    item.insertBefore(head, label);
+    head.appendChild(label);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pc-linkbtn';
+    btn.title = 'Select words in the text, then click to link them (Ctrl+K)';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 4l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 20l1.5-1.5"/></svg>Link';
+    btn.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep the selection visible
+    btn.addEventListener('click', function () { openLink(field, btn); });
+    field.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openLink(field, btn); }
+    });
+    // The words move under an open box when the text is edited, so close it.
+    field.addEventListener('input', closeLinkBox);
+    head.appendChild(btn);
+  });
 
   function onFile(el) {
     var key = el.getAttribute('data-pc-key');
@@ -654,6 +850,17 @@
       var item = bad[0].closest('[data-pc-item]');
       if (item) revealItem(item.getAttribute('data-pc-item'), false);
       bad[0].focus();
+      return;
+    }
+    var badLink = inputs.filter(function (el) {
+      return el.getAttribute('data-pc-type') === 'link' && changed(el) && el.value !== el.getAttribute('data-pc-original')
+        && !LINK_URL_RE.test(el.value.replace(/ new tab$/, ''));
+    })[0];
+    if (badLink) {
+      e.preventDefault();
+      window.alert(ADDRESS_HELP);
+      revealItem(badLink.closest('[data-pc-item]').getAttribute('data-pc-item'), false);
+      badLink.closest('[data-pc-linkrow]').querySelector('[data-pc-link-url]').focus();
       return;
     }
     layoutInput.value = currentLayout();

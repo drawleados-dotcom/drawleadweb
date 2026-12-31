@@ -1965,3 +1965,9 @@ footer{padding:2.75rem 3.5rem;display:grid;grid-template-columns:1.3fr 1fr 1fr;g
  .ah-fx{--ah-w:420px;--ah-h:340px}
  .ah-blob{filter:blur(42px)}
 }
+
+/* Links added to text in Admin → Pages → Page Content. Doubled class: pages reset bare links. */
+a.pc-link.pc-link{color:inherit;text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.16em}
+/* headings that rise word by word (home10.js) wrap each word in a box of its own */
+a.pc-link.pc-link .tw__i{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.1em}
+a.pc-link.pc-link:hover{text-decoration-thickness:.13em}
