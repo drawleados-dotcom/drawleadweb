@@ -12,10 +12,10 @@
 /* Colour and font tokens the mega menu reads, held at their site-wide values
    so that pages with a palette of their own (Home 7, 8 and 9, Final Home)
    don't restyle it. */
-body>nav{--bg:#f0f0ee;--white:#fff;--black:#111112;--g400:#949490;--g500:#70706c;--g600:#4a4a48;--border:#dcdcda;--blue:#32b46f;--font:'Montserrat',sans-serif;color:var(--black)}
+body>nav{--bg:#f0f0ee;--white:#fff;--black:#111112;--g400:#949490;--g500:#70706c;--g600:#4a4a48;--border:#dcdcda;--blue:#32b46f;--font:'Montserrat','Montserrat Standin',sans-serif;color:var(--black)}
 
 /* ---------- the bar: full width along the top; its contents line up with the page (1360px) ---------- */
-body>nav{top:0;width:100%;margin-inline:0;gap:20px;padding:12px max(clamp(20px,3.4vw,48px),calc((100% - 1360px) / 2 + 14px)) 12px max(clamp(20px,3.4vw,48px),calc((100% - 1360px) / 2 + 28px));background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border:0;border-bottom:1px solid rgba(15,58,36,.08);border-radius:0;box-shadow:0 10px 30px -24px rgba(15,58,36,.25);font-family:'Montserrat','Inter',sans-serif;transition:background .3s,box-shadow .3s}
+body>nav{top:0;width:100%;margin-inline:0;gap:20px;padding:12px max(clamp(20px,3.4vw,48px),calc((100% - 1360px) / 2 + 14px)) 12px max(clamp(20px,3.4vw,48px),calc((100% - 1360px) / 2 + 28px));background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border:0;border-bottom:1px solid rgba(15,58,36,.08);border-radius:0;box-shadow:0 10px 30px -24px rgba(15,58,36,.25);font-family:'Montserrat','Montserrat Standin','Inter',sans-serif;transition:background .3s,box-shadow .3s}
 body>nav.is-scrolled{background:rgba(255,255,255,.94);box-shadow:0 14px 40px -14px rgba(15,58,36,.3)}
 body>nav .logo img{height:36px}
 body>nav .nav-links{gap:4px;margin-right:auto;margin-left:16px}
@@ -27,7 +27,7 @@ body>nav .nav-links>li>a:hover{background:#e4f6ec;color:#0b0d0c}
 /* the link of the section this page belongs to (nav.php) */
 body>nav .nav-links>li>a[aria-current]{background:#e4f6ec;color:#1d7a49}
 body>nav .nav-end{display:flex;align-items:center;gap:10px}
-body>nav .nav-btn{min-height:46px;padding:0 22px;border-radius:999px;background:#101211;color:#fff;font-family:'Montserrat','Inter',sans-serif;font-size:.875rem;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}
+body>nav .nav-btn{min-height:46px;padding:0 22px;border-radius:999px;background:#101211;color:#fff;font-family:'Montserrat','Montserrat Standin','Inter',sans-serif;font-size:.875rem;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}
 body>nav .nav-btn:hover{background:#000;opacity:1}
 body>nav :focus-visible{outline:3px solid #32B46F;outline-offset:3px}
 
