@@ -397,7 +397,7 @@ foreach ($aiWeek as [$lbl, $pct, $col]) {
       </div>
       <div class="ai-logos reveal">
         <span class="ai-kick">Platforms &amp; models we work with</span>
-        <div class="marquee marquee--tech ai-logos__row"><ul class="marquee__track" role="list"><?php for ($r = 0; $r < 2; $r++): foreach ($aiTech as [$file, $name]): ?><li class="cx-logo"<?= $r ? ' aria-hidden="true"' : '' ?>><img src="/assets/home10/tech/<?= $file ?>.webp" alt="<?= $r ? '' : h($name) ?>" loading="lazy" decoding="async"></li><?php endforeach; endfor; ?></ul></div>
+        <div class="marquee marquee--tech ai-logos__row"><ul class="marquee__track" role="list"><?php for ($r = 0; $r < 2; $r++): foreach ($aiTech as [$file, $name]): ?><li class="cx-logo"<?= $r ? ' aria-hidden="true"' : '' ?>><img src="/assets/home10/tech/<?= $file ?>.webp" alt="<?= $r ? '' : h($name) ?>"<?= asset_img_size('/assets/home10/tech/' . $file . '.webp') ?> loading="lazy" decoding="async"></li><?php endforeach; endfor; ?></ul></div>
       </div>
       <div class="ai-center reveal"><a class="h10-btn h10-btn--dark" href="/book" data-book><span>Connect and Automate Your Workflows</span><?= $aiArrow ?></a></div>
     </div>
@@ -511,7 +511,7 @@ foreach ($aiWeek as [$lbl, $pct, $col]) {
           <span class="ai-uc__cl">Capabilities:</span>
           <ul class="ai-uc__chips" role="list"><?php foreach ($caps as $c): ?><li><?= h($c) ?></li><?php endforeach; ?></ul>
 <?php if ($href): ?>
-          <a class="ai-uc__btn" href="<?= h($href) ?>"><span>Explore Project</span><i><?= $aiIc('arrow') ?></i></a>
+          <a class="ai-uc__btn" href="<?= h($href) ?>" aria-label="Explore Project: <?= h($title) ?>"><span>Explore Project</span><i><?= $aiIc('arrow') ?></i></a>
 <?php else: ?>
           <a class="ai-uc__btn" href="/book" data-book><span>Discuss This Solution</span><i><?= $aiIc('arrow') ?></i></a>
 <?php endif; ?>

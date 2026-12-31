@@ -70,7 +70,7 @@
 .ai .ai-agent__ch .ic{width:14px;height:14px}
 .ai .ai-agent__chat{display:flex;flex-direction:column;gap:10px;padding:18px;background:var(--dots),#f6f8f7}
 .ai .ai-msg{position:relative;max-width:82%;padding:10px 14px 18px;border-radius:16px;font-size:.86rem;line-height:1.45}
-.ai .ai-msg small{position:absolute;right:10px;bottom:4px;font-size:.62rem;color:var(--mut-2)}
+.ai .ai-msg small{position:absolute;right:10px;bottom:4px;font-size:.62rem;color:var(--mut)}
 .ai .ai-msg--in{align-self:flex-start;background:#fff;border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
 .ai .ai-msg--out{align-self:flex-end;background:var(--t-mint);border-bottom-right-radius:4px}
 .ai .ai-msg--typing{align-self:flex-end;display:flex;gap:4px;padding:12px 14px;background:var(--t-mint);border-bottom-right-radius:4px}

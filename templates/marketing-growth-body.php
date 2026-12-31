@@ -302,7 +302,7 @@ $mgArea = $mgPath . ' L312 116 L8 116 Z';
       </ol>
       <div class="mg-logos reveal">
         <span class="mg-kick">Platforms we work with</span>
-        <div class="marquee marquee--tech mg-logos__row"><ul class="marquee__track" role="list"><?php for ($r = 0; $r < 2; $r++): foreach ($mgTech as [$file, $name]): ?><li class="cx-logo"<?= $r ? ' aria-hidden="true"' : '' ?>><img src="/assets/home10/tech/<?= $file ?>.webp" alt="<?= $r ? '' : h($name) ?>" loading="lazy" decoding="async"></li><?php endforeach; endfor; ?></ul></div>
+        <div class="marquee marquee--tech mg-logos__row"><ul class="marquee__track" role="list"><?php for ($r = 0; $r < 2; $r++): foreach ($mgTech as [$file, $name]): ?><li class="cx-logo"<?= $r ? ' aria-hidden="true"' : '' ?>><img src="/assets/home10/tech/<?= $file ?>.webp" alt="<?= $r ? '' : h($name) ?>"<?= asset_img_size('/assets/home10/tech/' . $file . '.webp') ?> loading="lazy" decoding="async"></li><?php endforeach; endfor; ?></ul></div>
       </div>
       <div class="mg-center reveal"><a class="h10-btn h10-btn--dark" href="/book" data-book><span>Build Your Connected Growth Engine</span><?= $mgArrow ?></a></div>
     </div>
@@ -400,7 +400,7 @@ $mgArea = $mgPath . ' L312 116 L8 116 Z';
           <span class="mg-file__cl">Capabilities</span>
           <ul class="mg-file__chips" role="list"><?php foreach ($caps as $c): ?><li><?= h($c) ?></li><?php endforeach; ?></ul>
 <?php if ($href): ?>
-          <a class="mg-file__cta" href="<?= h($href) ?>"><span>Explore Project</span><i><?= $mgIc('arrow') ?></i></a>
+          <a class="mg-file__cta" href="<?= h($href) ?>" aria-label="Explore Project: <?= h($title) ?>"><span>Explore Project</span><i><?= $mgIc('arrow') ?></i></a>
 <?php else: ?>
           <a class="mg-file__cta" href="/book" data-book><span>Discuss a Similar Project</span><i><?= $mgIc('arrow') ?></i></a>
 <?php endif; ?>

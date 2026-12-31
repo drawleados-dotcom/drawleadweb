@@ -301,7 +301,7 @@ foreach ($bsLinks as $key => [$rel]) {
 <?php endforeach; ?>
           </div>
 <?php foreach ($bsBuild as $i => [$icon, $tint, $title, $text, $scr]): ?>
-          <article class="bz-panel t-<?= $tint ?><?= $i === 0 ? ' is-on' : '' ?>" role="tabpanel" id="bzc-p<?= $i ?>" aria-labelledby="bzc-t<?= $i ?>">
+          <div class="bz-panel t-<?= $tint ?><?= $i === 0 ? ' is-on' : '' ?>" role="tabpanel" id="bzc-p<?= $i ?>" aria-labelledby="bzc-t<?= $i ?>">
             <div class="bz-scr bz-scr--<?= $scr ?>" aria-hidden="true">
 <?php if ($scr === 'os'): ?>
               <div class="bz-scr__hub"><?= $bsIc('layers') ?><b>Business OS</b><small>6 modules connected</small></div>
@@ -338,7 +338,7 @@ foreach ($bsLinks as $key => [$rel]) {
               <h3><?= h($title) ?></h3>
               <p><?= h($text) ?></p>
             </div>
-          </article>
+          </div>
 <?php endforeach; ?>
         </div>
       </div>
@@ -487,7 +487,7 @@ foreach ($bsLinks as $key => [$rel]) {
           </dl>
           <span class="bz-case__cl"><?= h($chipsLabel) ?></span>
           <ul class="bz-case__chips" role="list"><?php foreach ($chips as $chip): ?><li><?= h($chip) ?></li><?php endforeach; ?></ul>
-          <a class="h10-btn h10-btn--dark" href="<?= h($href) ?>"><span>Explore Project</span><?= $bsArrow ?></a>
+          <a class="h10-btn h10-btn--dark" href="<?= h($href) ?>" aria-label="Explore Project: <?= h($title) ?>"><span>Explore Project</span><?= $bsArrow ?></a>
         </div>
       </article>
 <?php endforeach; ?>

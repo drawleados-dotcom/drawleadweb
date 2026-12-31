@@ -1274,6 +1274,9 @@ body>.h10 .final.final--card :focus-visible{outline-color:#1d7a49}
    of the same hue (mint, sky, lilac, aqua, peach, periwinkle, rose, lime),
    so icons read as one family without any two neighbours matching ---------- */
 .h10{--ik-mint:#1d7a49;--ik-sky:#2f5fae;--ik-lilac:#6a4fb3;--ik-aqua:#1f7f86;--ik-peach:#b0602a;--ik-peri:#4651a8;--ik-rose:#b03f6a;--ik-lime:#6c7a1f}
+/* Service pages, blog, insights: small labels sit on these tints, so the greys and
+   accents are a step darker there to reach 4.5:1. The home page keeps the set above. */
+.h10:is(.bz,.dc,.ai,.mg,.blog-page){--mut-2:#626e68;--deep:#1a7044;--green-700:#1a7044;--ik-mint:#1a7044;--ik-aqua:#1b6f75;--ik-peach:#9a5122;--ik-rose:#a63a63;--ik-lime:#606d1a}
 body>.h10:not(.ab) .pillars li:nth-child(1) .pillar__ic{background:#DAF1E5;color:var(--ik-mint)}
 body>.h10:not(.ab) .pillars li:nth-child(2) .pillar__ic{background:#F8E6D6;color:var(--ik-peach)}
 body>.h10:not(.ab) .pillars li:nth-child(3) .pillar__ic{background:#E8E2F5;color:var(--ik-lilac)}

@@ -125,8 +125,8 @@ if ($uri === '/blog') {
     }
 
     $seo = [
-        'title' => get_setting($pdo, 'blog_meta_title', 'Blog | Drawlead'),
-        'description' => get_setting($pdo, 'blog_meta_description', ''),
+        'title' => 'ERP, AI & E-commerce Blog for Growing Businesses | Drawlead',
+        'description' => 'Practical guides on ERP software, AI automation, Shopify and online sales for small and growing businesses, written in simple words by the Drawlead team.',
         'canonical' => site_base_url() . '/blog',
         'robots_index' => 'index', 'robots_follow' => 'follow',
         'og_title' => '', 'og_description' => '', 'og_image' => '', 'og_type' => 'website', 'schema' => null,
@@ -200,7 +200,7 @@ if ($uri === '/case-studies') {
     ));
 
     $seo = [
-        'title' => 'Case Studies | Drawlead',
+        'title' => 'ERP, E-commerce & Website Case Studies | Drawlead',
         'description' => 'Real results from real clients — see how Drawlead has helped businesses across construction, healthcare, and marketing streamline operations and grow.',
         'canonical' => site_base_url() . '/case-studies',
         'robots_index' => 'index', 'robots_follow' => 'follow',

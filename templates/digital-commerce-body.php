@@ -335,7 +335,7 @@ $dcRing = fn (string $fill = '#F8E6D6'): string => '<svg viewBox="0 0 120 120" a
       </div>
       <div class="dc-logos reveal">
         <span class="dc-kick">Platforms we connect</span>
-        <div class="marquee marquee--tech dc-logos__row"><ul class="marquee__track" role="list"><?php for ($r = 0; $r < 2; $r++): foreach ($dcTech as [$file, $name]): ?><li class="cx-logo"<?= $r ? ' aria-hidden="true"' : '' ?>><img src="/assets/home10/tech/<?= $file ?>.webp" alt="<?= $r ? '' : h($name) ?>" loading="lazy" decoding="async"></li><?php endforeach; endfor; ?></ul></div>
+        <div class="marquee marquee--tech dc-logos__row"><ul class="marquee__track" role="list"><?php for ($r = 0; $r < 2; $r++): foreach ($dcTech as [$file, $name]): ?><li class="cx-logo"<?= $r ? ' aria-hidden="true"' : '' ?>><img src="/assets/home10/tech/<?= $file ?>.webp" alt="<?= $r ? '' : h($name) ?>"<?= asset_img_size('/assets/home10/tech/' . $file . '.webp') ?> loading="lazy" decoding="async"></li><?php endforeach; endfor; ?></ul></div>
       </div>
       <div class="dc-center reveal"><a class="h10-btn h10-btn--dark" href="/book" data-book><span>Connect Your Ecommerce Business</span><?= $dcArrow ?></a></div>
     </div>
@@ -394,7 +394,7 @@ $dcRing = fn (string $fill = '#F8E6D6'): string => '<svg viewBox="0 0 120 120" a
 <?php endforeach; ?>
       </div>
 <?php foreach ($dcInd as $i => [$icon, $tint, $name, $q, $text, $cta, $ui]): ?>
-      <article class="dc-cat__panel t-<?= $tint ?><?= $i === 0 ? ' is-on' : '' ?>" role="tabpanel" id="dcp-<?= $i ?>" aria-labelledby="dct-<?= $i ?>">
+      <div class="dc-cat__panel t-<?= $tint ?><?= $i === 0 ? ' is-on' : '' ?>" role="tabpanel" id="dcp-<?= $i ?>" aria-labelledby="dct-<?= $i ?>">
         <div class="dc-ui dc-ui--<?= $ui ?>" aria-hidden="true">
           <span class="dc-ui__ic"><?= $dcIc($icon) ?></span>
 <?php if ($ui === 'fashion'): ?>
@@ -417,7 +417,7 @@ $dcRing = fn (string $fill = '#F8E6D6'): string => '<svg viewBox="0 0 120 120" a
           <p><?= h($text) ?></p>
           <a class="dc-cat__cta" href="/book" data-book><span><?= h($cta) ?></span><i><?= $dcIc('arrow') ?></i></a>
         </div>
-      </article>
+      </div>
 <?php endforeach; ?>
     </div>
     <p class="dc-fine reveal">Shop screens use sample data.</p>
@@ -442,7 +442,7 @@ $dcRing = fn (string $fill = '#F8E6D6'): string => '<svg viewBox="0 0 120 120" a
         </div>
       </div>
 <?php foreach ($dcProjects as $i => [$tint, $tab, $label, $title, $text, $caps, $from, $to, $href, $mock]): ?>
-      <article class="dc-br__panel t-<?= $tint ?><?= $i === 0 ? ' is-on' : '' ?>" role="tabpanel" id="dcw-p<?= $i ?>" aria-labelledby="dcw-t<?= $i ?>">
+      <div class="dc-br__panel t-<?= $tint ?><?= $i === 0 ? ' is-on' : '' ?>" role="tabpanel" id="dcw-p<?= $i ?>" aria-labelledby="dcw-t<?= $i ?>">
         <div class="dc-site dc-site--<?= $mock ?>" aria-hidden="true">
           <div class="dc-site__nav"><b>Your Brand</b><span><i>Shop</i><i>Collections</i><i>Story</i></span><?= $dcIc('bag') ?></div>
 <?php if ($mock === 'jewel'): ?>
@@ -469,9 +469,9 @@ $dcRing = fn (string $fill = '#F8E6D6'): string => '<svg viewBox="0 0 120 120" a
           </div>
           <span class="dc-br__cl">Capabilities</span>
           <ul class="dc-br__chips" role="list"><?php foreach ($caps as $c): ?><li><?= h($c) ?></li><?php endforeach; ?></ul>
-          <a class="h10-btn h10-btn--dark" href="<?= h($href) ?>"><span>Explore Project</span><?= $dcArrow ?></a>
+          <a class="h10-btn h10-btn--dark" href="<?= h($href) ?>" aria-label="Explore Project: <?= h($title) ?>"><span>Explore Project</span><?= $dcArrow ?></a>
         </div>
-      </article>
+      </div>
 <?php endforeach; ?>
     </div>
     <p class="dc-nda reveal"><span>Confidential</span>Selected projects are presented without client-identifying details where confidentiality applies.</p>

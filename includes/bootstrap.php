@@ -111,6 +111,16 @@ function css_tag(string $path, bool $inline = false): string
         : '<style>' . $css . "</style>\n";
 }
 
+/** ` width="…" height="…"` for an image in /assets, so its space is kept while it loads. */
+function asset_img_size(string $path): string
+{
+    static $sizes = [];
+    return $sizes[$path] ??= (static function () use ($path): string {
+        $info = @getimagesize(__DIR__ . '/../' . ltrim($path, '/'));
+        return $info ? ' width="' . $info[0] . '" height="' . $info[1] . '"' : '';
+    })();
+}
+
 /** Read a value from the settings table (GA id, GSC tag, etc). */
 function get_setting(PDO $pdo, string $key, string $default = ''): string
 {
