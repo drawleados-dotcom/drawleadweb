@@ -7,7 +7,7 @@
  *   /insights                        the list (?q=, ?category=, ?page=)
  *   /insights/feed.xml               RSS
  *   /insights/{slug}                 one insight
- *   /insights/{slug}/demo            the uploaded page in a phone screen, with a booking bar
+ *   /insights/{slug}/demo            the uploaded page across the full window, with a booking bar
  *   /insights/{slug}/{file}          the uploaded page (index.html) and its files, in their sandbox
  *   /insights/preview/{token}[/…]    the same for a draft, by private link
  */
