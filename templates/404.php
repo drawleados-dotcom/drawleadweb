@@ -10,4 +10,4 @@
  </div>
 </section>
 
-<?php include __DIR__ . '/partials/footer.php'; ?>
+<?php $hideSiteFaq = true; include __DIR__ . '/partials/footer.php'; ?>

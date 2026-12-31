@@ -5,7 +5,7 @@
  * has a footer. Styles live in assets/site-faq.css (linked from layout-start.php).
  *
  * To leave it off a page, set $hideSiteFaq = true before the footer is
- * included (the blog list and blog posts do this).
+ * included (the blog list, blog posts and 404 page do this).
  *
  * $faqBand: true on the dark footers (Home 10, service pages, About, legal),
  * where the FAQ sits on the same light strip as the wordmark below it;

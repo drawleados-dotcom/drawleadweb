@@ -14,7 +14,7 @@
 $signClass = trim('dl-sign ' . ($signClass ?? ''));
 
 // The six-question FAQ sits just above the wordmark on every page except the
-// blog (blog-list-body.php and blog-post-body.php set $hideSiteFaq).
+// blog and the 404 page (their templates set $hideSiteFaq).
 if (empty($hideSiteFaq)) {
     $faqBand = strpos($signClass, 'dl-sign--light') === false;
     include __DIR__ . '/site-faq.php';
