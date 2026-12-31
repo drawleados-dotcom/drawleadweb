@@ -18,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
     $interval = (int) ($_POST['slot_interval_minutes'] ?? 30);
     $rangeStart = $_POST['range_start'] ?? '';
     $rangeEnd = $_POST['range_end'] ?? '';
+    $rollingDays = (int) ($_POST['rolling_days'] ?? 0);
 
     if (empty($days)) {
         $error = 'Pick at least one day of the week.';
@@ -27,6 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
         $error = 'Start time must be before end time.';
     } elseif (strtotime($rangeStart) === false || strtotime($rangeEnd) === false || strtotime($rangeStart) > strtotime($rangeEnd)) {
         $error = 'Pick a valid booking date range (start on or before end).';
+    } elseif (!in_array($rollingDays, [0, 30, 60, 90, 180, 365], true)) {
+        $error = 'Pick how far ahead the calendar stays open.';
     }
 
     if (!$error) {
@@ -36,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
             implode(',', $days), date('H:i:s', strtotime($startTime)), date('H:i:s', strtotime($endTime)),
             $interval, $rangeStart, $rangeEnd,
         ]);
+        set_setting($pdo, 'booking_rolling_days', (string) $rollingDays);
 
         $emails = array_map('trim', $_POST['notification_emails'] ?? []);
         $emails = array_values(array_unique(array_filter($emails, fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL))));
@@ -262,7 +266,7 @@ include __DIR__ . '/includes/header.php';
 
   <div class="card">
     <div class="card-title">Booking Window</div>
-    <div class="card-desc">The date range visitors are allowed to book within. Update this periodically as time passes.</div>
+    <div class="card-desc">The dates visitors can book. With “Always keep open” on, the last day moves forward by itself and the calendar never runs out. Right now visitors can book until <b><?= h(date('M j, Y', strtotime($availability['range_end']))) ?></b>.</div>
     <div class="checkbox-grid">
       <div class="field">
         <label for="range_start">From</label>
@@ -270,8 +274,17 @@ include __DIR__ . '/includes/header.php';
       </div>
       <div class="field">
         <label for="range_end">Until</label>
-        <input type="date" id="range_end" name="range_end" value="<?= h($availability['range_end']) ?>">
+        <input type="date" id="range_end" name="range_end" value="<?= h($availability['range_end_fixed']) ?>">
       </div>
+    </div>
+    <div class="field">
+      <label for="rolling_days">Always keep open</label>
+      <select id="rolling_days" name="rolling_days">
+        <?php foreach ([180 => 'The next 180 days', 365 => 'The next 365 days', 90 => 'The next 90 days', 60 => 'The next 60 days', 30 => 'The next 30 days', 0 => 'Off: stop at the “Until” date'] as $d => $label): ?>
+        <option value="<?= $d ?>" <?= (int) $availability['rolling_days'] === $d ? 'selected' : '' ?>><?= h($label) ?></option>
+        <?php endforeach; ?>
+      </select>
+      <div class="field-hint">If the “Until” date is later than this, the “Until” date is used.</div>
     </div>
   </div>
 

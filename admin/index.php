@@ -19,7 +19,7 @@ $gaConnected = get_setting($pdo, 'ga_measurement_id', '') !== '';
 $gtmConnected = get_setting($pdo, 'gtm_container_id', '') !== '';
 $gscConnected = get_setting($pdo, 'gsc_verification_tag', '') !== '';
 $clarityConnected = get_setting($pdo, 'clarity_project_id', '') !== '';
-$hasPendingMigrations = $u['role'] === 'admin' && pending_migrations_exist($pdo);
+$pendingMigrations = $u['role'] === 'admin' ? pending_migrations($pdo) : [];
 
 $pageTitle = 'Dashboard';
 $pageSub = 'Welcome back, ' . $u['name'] . '.';
@@ -27,10 +27,10 @@ $activeNav = 'dashboard';
 include __DIR__ . '/includes/header.php';
 ?>
 
-<?php if ($hasPendingMigrations): ?>
+<?php if ($pendingMigrations): ?>
 <div class="alert alert-error">
-  A database update is pending — some features (blog scheduling, the booking system) won't work until it's applied.
-  <a href="run-migrations.php" class="row-link" style="margin-left:6px">Run it now →</a>
+  Database update <?= h(implode(', ', $pendingMigrations)) ?> hasn't been run yet. What it's for depends on it, so run it when you can.
+  <a href="run-migrations.php" class="row-link" style="margin-left:6px">See what it does →</a>
 </div>
 <?php endif; ?>
 

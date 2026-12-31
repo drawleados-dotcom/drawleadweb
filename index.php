@@ -394,6 +394,12 @@ if ($page && !$pcPreview && ($page['status'] ?? 'published') === 'draft') {
     $page = false;
 }
 
+if (!$page && isset(SEO_LEGACY_REDIRECTS[strtolower($uri)])) {
+    $legacy = ['code' => 301, 'match_type' => 'exact', 'target' => SEO_LEGACY_REDIRECTS[strtolower($uri)]];
+    header('Location: ' . seo_redirect_location($legacy, $uri), true, 301);
+    exit;
+}
+
 if (!$page) {
     http_response_code(404);
     $seo = $notFoundSeo;

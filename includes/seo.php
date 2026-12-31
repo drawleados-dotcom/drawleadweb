@@ -703,6 +703,24 @@ function seo_find_redirect(PDO $pdo, string $uri, bool $countHit = false): ?arra
     return $best;
 }
 
+/**
+ * Articles of the old WordPress site that people and Google still ask for, and
+ * the page here that covers the same subject. Used only when nothing else
+ * answers the address: a page published at one of them, or a redirect set in
+ * Admin → SEO → Redirects, comes first. Exact addresses only, so every other
+ * unknown URL stays a 404.
+ */
+const SEO_LEGACY_REDIRECTS = [
+    '/shopify-seo-guide-ecommerce-business-growth'    => '/blog/how-to-increase-shopify-sales',
+    '/shopify-themes-for-store-growth'                => '/blog/how-to-start-a-shopify-store',
+    '/shopify-collection-page-seo-guide'              => '/blog/shopify-store-mistakes',
+    '/shopify-checkout-optimization-cart-abandonment' => '/blog/shopify-store-mistakes',
+    '/seo-friendly-website-development-ranking'       => '/marketing-growth',
+    '/website-not-getting-leads-fix'                  => '/marketing-growth',
+    '/wordpress-website-development-business-growth'  => '/blog/shopify-vs-woocommerce',
+    '/custom-website-vs-template-website'             => '/digital-commerce',
+];
+
 /** Target URL for a matched redirect: "/new/*" carries over what followed the prefix; the query string is kept. */
 function seo_redirect_location(array $row, string $uri): string
 {

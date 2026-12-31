@@ -123,7 +123,7 @@ $publicUrl = site_base_url() . private_booking_page($pdo)['slug']; // the saved 
 $isLive = (bool) private_booking_page($pdo)['enabled'];
 
 $rangeEnd = (string) (get_booking_availability($pdo)['range_end'] ?? '');
-$calendarEnded = $rangeEnd !== '' && $rangeEnd < date('Y-m-d');
+$calendarEnded = $rangeEnd !== '' && $rangeEnd < booking_date();
 
 $today = date('Y-m-d');
 $presets = [

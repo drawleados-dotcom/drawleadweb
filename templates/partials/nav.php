@@ -50,7 +50,7 @@ $navLink = function (array $item) use ($homeUrl, $navIsCurrent): string {
         $a .= ' href="' . h(nav_menu_href($item['url'], $homeUrl)) . '"';
         if ($item['new_tab']) $a .= ' target="_blank" rel="noopener"';
     } else {
-        $a .= ' tabindex="0"'; // a parent with no page of its own: focus opens its dropdown
+        $a .= ' role="button" aria-haspopup="true" tabindex="0"'; // a parent with no page of its own: focus opens its dropdown
     }
     if ($navIsCurrent($item)) $a .= ' aria-current="true"';
     return '<a' . $a . '>' . h($item['label']) . '</a>';

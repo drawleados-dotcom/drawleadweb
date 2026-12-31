@@ -126,7 +126,8 @@ CREATE TABLE IF NOT EXISTS bookings (
   email         VARCHAR(190) NOT NULL DEFAULT '',
   status        ENUM('confirmed','cancelled') NOT NULL DEFAULT 'confirmed',
   created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uniq_slot (booking_date, booking_time)
+  active_slot   TINYINT(1) GENERATED ALWAYS AS (IF(status = 'confirmed', 1, NULL)) STORED, -- NULL once cancelled: frees the slot
+  UNIQUE KEY uniq_active_slot (booking_date, booking_time, active_slot)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ── Case Studies ──

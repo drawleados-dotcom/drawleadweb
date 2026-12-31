@@ -206,8 +206,8 @@ foreach ($bsLinks as $key => [$rel]) {
     }
 }
 ?>
-<link rel="stylesheet" href="<?= asset_url('/assets/home10.css') ?>">
-<link rel="stylesheet" href="<?= asset_url('/assets/bizsys.css') ?>">
+<?= css_tag('/assets/home10.css', true) ?>
+<?= css_tag('/assets/bizsys.css', true) ?>
 <script>document.documentElement.classList.add('js')</script>
 
 <div class="h10 bz">
@@ -269,7 +269,7 @@ foreach ($bsLinks as $key => [$rel]) {
     <div class="bz-pains">
       <figure class="bz-pains__art reveal">
         <figcaption><span class="bz-pains__tag"><i aria-hidden="true"></i>How most growing businesses run today</span><b>Every team on its own island. Nothing connected.</b></figcaption>
-        <img src="/assets/about/ai-before.webp" alt="Five people on separate islands, each with their own tool, and cables that connect to nothing" width="1500" height="1200" loading="lazy" decoding="async">
+        <img src="/assets/about/ai-before.webp" srcset="/assets/about/ai-before-800.webp 800w, /assets/about/ai-before.webp 1500w" sizes="(max-width:900px) 92vw, 720px" alt="Five people on separate islands, each with their own tool, and cables that connect to nothing" width="1500" height="1200" loading="lazy" decoding="async">
       </figure>
 <?php foreach ($bsProblems as $i => [$icon, $title, $text, $tint, $sym]): ?>
       <article class="bz-pain t-<?= $tint ?> reveal" style="--d:<?= ($i % 2) * .08 ?>s">
@@ -369,7 +369,7 @@ foreach ($bsLinks as $key => [$rel]) {
 <?php endforeach; ?>
       </svg>
       <div class="bz-ring__hub">
-        <img src="/assets/about/ai-after.webp" alt="The same five people with green bridges joining every island to one shared hub" width="1500" height="1200" loading="lazy" decoding="async">
+        <img src="/assets/about/ai-after.webp" srcset="/assets/about/ai-after-800.webp 800w, /assets/about/ai-after.webp 1500w" sizes="(max-width:900px) 92vw, 720px" alt="The same five people with green bridges joining every island to one shared hub" width="1500" height="1200" loading="lazy" decoding="async">
         <b>Business OS</b>
         <p class="bz-ring__cap" data-bz-cap aria-live="polite">Pick a department to see what it shares.</p>
       </div>

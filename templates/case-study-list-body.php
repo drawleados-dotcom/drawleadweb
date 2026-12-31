@@ -28,10 +28,10 @@ include __DIR__ . '/partials/nav.php';
     <div class="empty-state" style="grid-column:1/-1">
       <p style="text-align:center;color:var(--g400);font-size:14px">No case studies published yet. Check back soon.</p>
     </div>
-  <?php else: foreach ($studies as $cs): ?>
+  <?php else: foreach ($studies as $csIndex => $cs): ?>
     <a class="blog-card rv" href="/case-studies/<?= h($cs['slug']) ?>" data-services="<?= h($cs['services']) ?>">
       <?php if (!empty($cs['desktop_image'])): ?>
-        <div class="blog-card-img"><img src="<?= h(UPLOAD_URL . $cs['desktop_image']) ?>" alt="<?= h($cs['title']) ?>" loading="lazy"></div>
+        <div class="blog-card-img"><img <?= upload_img_attrs($cs['desktop_image'], '(max-width:700px) 92vw, 420px') ?> alt="<?= h($cs['title']) ?>" <?= $csIndex === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>></div>
       <?php else: ?>
         <div class="blog-card-img placeholder"></div>
       <?php endif; ?>

@@ -211,7 +211,7 @@ include __DIR__ . '/includes/header.php';
   <div class="toolbar" style="margin-bottom:1rem">
     <div>
       <div class="card-title">All redirects (<?= $total ?>)</div>
-      <div class="card-desc" style="margin:0">Checked on every request before the page loads. Disabled ones are kept but ignored.</div>
+      <div class="card-desc" style="margin:0">Checked on every request before the page loads. Disabled ones are kept but ignored. <?= count(SEO_LEGACY_REDIRECTS) ?> old WordPress article addresses are also redirected by the site itself; add one here to send it somewhere else.</div>
     </div>
     <a class="btn btn-primary btn-sm" href="#redirect-form">+ Add redirect</a>
   </div>

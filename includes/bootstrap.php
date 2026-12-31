@@ -30,6 +30,7 @@ require_once __DIR__ . '/analyze.php';
 require_once __DIR__ . '/page-content.php';
 require_once __DIR__ . '/lead-source.php';
 require_once __DIR__ . '/seo.php';
+require_once __DIR__ . '/migrations.php';
 
 try {
     $pdo = new PDO(
@@ -131,6 +132,54 @@ function set_setting(PDO $pdo, string $key, string $value): void
          ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
     );
     $stmt->execute([$key, $value]);
+}
+
+/**
+ * <img> attributes for a file in uploads/: src, its size, and for a wide image
+ * a srcset with an 800px WebP copy. The copy is made the first time it is needed
+ * and kept in uploads/thumbs/. If it can't be made, the original is used alone.
+ */
+function upload_img_attrs(string $rel, string $sizes): string
+{
+    static $made = 0;
+    $src = UPLOAD_URL . $rel;
+    $file = UPLOAD_DIR . $rel;
+    $info = is_file($file) ? @getimagesize($file) : false;
+    if (!$info) {
+        return 'src="' . h($src) . '"';
+    }
+    $attrs = 'src="' . h($src) . '" width="' . $info[0] . '" height="' . $info[1] . '"';
+    if ($info[0] <= 800 || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+        return $attrs;
+    }
+
+    $name = str_replace('/', '-', preg_replace('/\.\w+$/', '', $rel)) . '-800.webp';
+    $thumb = UPLOAD_DIR . 'thumbs/' . $name;
+    if (!is_file($thumb) || filemtime($thumb) < filemtime($file)) {
+        // A few per page view, so the first visitor after a batch of uploads isn't held up.
+        if ($made >= 3 || !function_exists('imagewebp') || $info[0] * $info[1] > 12000000
+            || (!is_dir(dirname($thumb)) && !@mkdir(dirname($thumb), 0755, true))) {
+            return $attrs;
+        }
+        $made++;
+        $im = @imagecreatefromstring((string) file_get_contents($file));
+        if (!$im) {
+            return $attrs;
+        }
+        imagepalettetotruecolor($im);
+        imagealphablending($im, false);
+        $small = imagescale($im, 800, -1, IMG_BICUBIC);
+        $tmp = $thumb . '.' . bin2hex(random_bytes(4)); // then renamed, so nobody is sent half a file
+        if ($small) {
+            imagealphablending($small, false);
+            imagesavealpha($small, true);
+        }
+        if (!$small || !@imagewebp($small, $tmp, 80) || !@rename($tmp, $thumb)) {
+            @unlink($tmp);
+            return $attrs;
+        }
+    }
+    return $attrs . ' srcset="' . h(UPLOAD_URL . 'thumbs/' . $name) . ' 800w, ' . h($src) . ' ' . $info[0] . 'w" sizes="' . h($sizes) . '"';
 }
 
 // ── Auth ──
@@ -274,109 +323,6 @@ function migration_table_exists(PDO $pdo, string $table): bool
     );
     $stmt->execute([$table]);
     return (int) $stmt->fetchColumn() > 0;
-}
-
-function pending_migrations_exist(PDO $pdo): bool
-{
-    if (!migration_column_exists($pdo, 'blogs', 'scheduled_at')) {
-        return true;
-    }
-    foreach (['booking_availability', 'booking_form_fields', 'bookings', 'booking_notification_emails', 'whatsapp_flow_steps', 'whatsapp_leads', 'case_studies'] as $t) {
-        if (!migration_table_exists($pdo, $t)) {
-            return true;
-        }
-    }
-    if (!migration_column_exists($pdo, 'pages', 'focus_keyword')) {
-        return true;
-    }
-    if (!migration_table_exists($pdo, 'case_study_services')) {
-        return true;
-    }
-    if (!migration_table_exists($pdo, 'site_popup')) {
-        return true;
-    }
-    if (!migration_column_exists($pdo, 'site_popup', 'trigger_delay')) {
-        return true;
-    }
-    $stmt = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug IN (?, ?, ?)');
-    $stmt->execute(['/custom-erp-solution', '/ecommerce-solutions', '/marketing-solutions']);
-    if ((int) $stmt->fetchColumn() < 3) {
-        return true;
-    }
-    $stmt2 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug IN (?, ?, ?, ?, ?, ?)');
-    $stmt2->execute(['/platform-management', '/platform-sales', '/platform-marketing', '/platform-operations', '/platform-finance', '/platform-hr']);
-    if ((int) $stmt2->fetchColumn() < 6) {
-        return true;
-    }
-    // The 7th page started as /platform-rd (migration 011), renamed to
-    // /platform-inventory by migration 012 — only the latter counts as
-    // fully up to date.
-    $stmt3 = $pdo->query("SELECT COUNT(*) FROM pages WHERE slug = '/platform-inventory'");
-    if ((int) $stmt3->fetchColumn() < 1) {
-        return true;
-    }
-    $stmt4 = $pdo->query("SELECT COUNT(*) FROM pages WHERE slug LIKE '/industry-%'");
-    if ((int) $stmt4->fetchColumn() < 20) {
-        return true;
-    }
-    if (!migration_table_exists($pdo, 'site_sidebar')) {
-        return true;
-    }
-    $stmt5 = $pdo->query("SELECT COUNT(*) FROM pages WHERE slug = '/home-2'");
-    if ((int) $stmt5->fetchColumn() < 1) {
-        return true;
-    }
-    if (!migration_column_exists($pdo, 'pages', 'status') || !migration_column_exists($pdo, 'pages', 'show_in_menu')) {
-        return true;
-    }
-    $stmt6 = $pdo->query(
-        "SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_popup' AND COLUMN_NAME = 'image'"
-    );
-    if (strtolower((string) $stmt6->fetchColumn()) !== 'text') {
-        return true;
-    }
-    if (!migration_table_exists($pdo, 'analyze_reports')) {
-        return true;
-    }
-    $stmt7 = $pdo->query("SELECT COUNT(*) FROM pages WHERE slug = '/analyze'");
-    if ((int) $stmt7->fetchColumn() < 1) {
-        return true;
-    }
-    $stmt8 = $pdo->query("SELECT COUNT(*) FROM pages WHERE slug = '/ulagai'");
-    if ((int) $stmt8->fetchColumn() < 1) {
-        return true;
-    }
-    $stmt9 = $pdo->query("SELECT COUNT(*) FROM pages WHERE slug = '/crm-solution'");
-    if ((int) $stmt9->fetchColumn() < 1) {
-        return true;
-    }
-    if (!migration_table_exists($pdo, 'page_content')) {
-        return true;
-    }
-    if (!migration_table_exists($pdo, 'page_content_versions')) {
-        return true;
-    }
-    if (!migration_table_exists($pdo, 'popups')) {
-        return true;
-    }
-    if (!migration_table_exists($pdo, 'lead_sources')) {
-        return true;
-    }
-    if (!migration_table_exists($pdo, 'seo_redirects') || !migration_table_exists($pdo, 'seo_404_log') || !migration_table_exists($pdo, 'seo_schemas')) {
-        return true;
-    }
-    $stmt10 = $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'home10'");
-    if ((int) $stmt10->fetchColumn() < 1) {
-        return true;
-    }
-    $stmt11 = $pdo->query("SELECT COUNT(*) FROM pages WHERE template IN ('privacy-policy', 'refund-policy', 'terms-and-conditions')");
-    if ((int) $stmt11->fetchColumn() < 3) {
-        return true;
-    }
-    if (!migration_table_exists($pdo, 'insight_log')) {
-        return true;
-    }
-    return false;
 }
 
 /** Admin-manageable Departments/Services tags for case studies, ordered for display. */
@@ -632,13 +578,58 @@ function get_site_sidebar(PDO $pdo): array
 
 // ── Booking system ──
 
+/** Booking times are Indian time, whatever the server's clock is set to (Hostinger runs on UTC). */
+const BOOKING_TIMEZONE = 'Asia/Kolkata';
+
+/** A date in Indian time, e.g. booking_date('+180 days') as 2027-06-29. */
+function booking_date(string $when = 'now'): string
+{
+    return (new DateTimeImmutable($when, new DateTimeZone(BOOKING_TIMEZONE)))->format('Y-m-d');
+}
+
+/**
+ * The saved availability. range_end is the last day visitors can really pick:
+ * the saved end date, or rolling_days from today when that is later, so the
+ * calendar never runs out. range_end_fixed is the saved date by itself.
+ */
 function get_booking_availability(PDO $pdo): array
 {
-    $row = $pdo->query('SELECT * FROM booking_availability WHERE id = 1')->fetch();
-    return $row ?: [
+    $row = $pdo->query('SELECT * FROM booking_availability WHERE id = 1')->fetch() ?: [
         'days_of_week' => '1,2,3,4,5', 'start_time' => '10:00:00', 'end_time' => '18:00:00',
-        'slot_interval_minutes' => 30, 'range_start' => date('Y-m-d'), 'range_end' => date('Y-m-d', strtotime('+60 days')),
+        'slot_interval_minutes' => 30, 'range_start' => booking_date(), 'range_end' => booking_date('+60 days'),
     ];
+    $row['range_end_fixed'] = (string) $row['range_end'];
+    $row['rolling_days'] = max(0, (int) get_setting($pdo, 'booking_rolling_days', '180')); // 0 = off
+    if ($row['rolling_days'] > 0) {
+        $row['range_end'] = max($row['range_end_fixed'], booking_date('+' . $row['rolling_days'] . ' days'));
+    }
+    return $row;
+}
+
+/**
+ * The start times ("10:30") offered on a date, before taking out booked ones.
+ * [] when the date is outside the window, on a closed day, or not a date.
+ */
+function booking_day_slots(array $a, string $date): array
+{
+    $tz = new DateTimeZone(BOOKING_TIMEZONE);
+    $day = DateTimeImmutable::createFromFormat('!Y-m-d', $date, $tz);
+    if (!$day || $day->format('Y-m-d') !== $date
+        || $date < (string) $a['range_start'] || $date > (string) $a['range_end']
+        || !in_array($day->format('w'), array_map('trim', explode(',', (string) $a['days_of_week'])), true)) {
+        return [];
+    }
+    $step = max(5, (int) $a['slot_interval_minutes']) * 60;
+    $end = (new DateTimeImmutable($date . ' ' . $a['end_time'], $tz))->getTimestamp();
+    $earliest = time() + 60 * 60; // at least an hour's notice
+
+    $slots = [];
+    for ($t = (new DateTimeImmutable($date . ' ' . $a['start_time'], $tz))->getTimestamp(); $t + $step <= $end; $t += $step) {
+        if ($t >= $earliest) {
+            $slots[] = (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format('H:i');
+        }
+    }
+    return $slots;
 }
 
 function get_booking_notification_emails(PDO $pdo): array
@@ -659,38 +650,7 @@ function get_booking_form_fields(PDO $pdo): array
 /** Server-side re-validation that a specific date+time is a real, bookable slot. */
 function is_booking_slot_valid(PDO $pdo, string $date, string $time): bool
 {
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !preg_match('/^\d{2}:\d{2}$/', $time)) {
-        return false;
-    }
-
-    $a = get_booking_availability($pdo);
-    $daysRaw = trim((string) $a['days_of_week']);
-    $allowedDays = $daysRaw === '' ? [] : array_map('intval', explode(',', $daysRaw));
-    $dayOfWeek = (int) date('w', strtotime($date));
-
-    if ($date < (string) $a['range_start'] || $date > (string) $a['range_end']) {
-        return false;
-    }
-    if (!in_array($dayOfWeek, $allowedDays, true)) {
-        return false;
-    }
-
-    $startTs = strtotime($date . ' ' . $a['start_time']);
-    $endTs = strtotime($date . ' ' . $a['end_time']);
-    $slotTs = strtotime($date . ' ' . $time . ':00');
-    $interval = max(5, (int) $a['slot_interval_minutes']);
-
-    if ($slotTs === false || $slotTs < $startTs || $slotTs + $interval * 60 > $endTs) {
-        return false;
-    }
-    if (($slotTs - $startTs) % ($interval * 60) !== 0) {
-        return false;
-    }
-    if ($slotTs < time() + 60 * 60) {
-        return false;
-    }
-
-    return true;
+    return in_array($time, booking_day_slots(get_booking_availability($pdo), $date), true);
 }
 
 /** Turn "My New Page" into "my-new-page". */

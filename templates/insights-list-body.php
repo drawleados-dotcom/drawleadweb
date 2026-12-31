@@ -53,7 +53,7 @@ $inFiltered = $inQuery !== '' || $inCategory !== '';
     </div>
     <?php else: ?>
     <div class="journal-grid">
-      <?php foreach ($inList['rows'] as $i => $inCard) include __DIR__ . '/partials/insight-card.php'; ?>
+      <?php $inFirstScreen = true; foreach ($inList['rows'] as $i => $inCard) include __DIR__ . '/partials/insight-card.php'; ?>
     </div>
     <?php endif; ?>
 

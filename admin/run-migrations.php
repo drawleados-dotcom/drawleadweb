@@ -840,6 +840,17 @@ function migration_038_statements(): array
     ];
 }
 
+function migration_041_statements(): array
+{
+    // Same SQL as _dev/sql/migrations/041_reuse_cancelled_slots.sql (_dev/sql/ isn't deployed).
+    return [
+        "ALTER TABLE bookings
+            ADD COLUMN active_slot TINYINT(1) GENERATED ALWAYS AS (IF(status = 'confirmed', 1, NULL)) STORED,
+            DROP INDEX uniq_slot,
+            ADD UNIQUE KEY uniq_active_slot (booking_date, booking_time, active_slot)",
+    ];
+}
+
 $log = [];
 $error = '';
 
@@ -961,6 +972,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($which === '040' || $which === 'all') {
         $toRun['040'] = insights_migration_statements();
     }
+    if ($which === '041' || $which === 'all') {
+        $toRun['041'] = migration_041_statements();
+    }
+
+    // Only what is pending: re-running an applied one could undo menu changes
+    // made since, and a retired one would publish a removed page again.
+    $toRun = array_intersect_key($toRun, array_flip(pending_migrations($pdo)));
+    if (!$toRun) {
+        $log[] = 'Nothing to run: already up to date.';
+    }
 
     foreach ($toRun as $name => $statements) {
         try {
@@ -985,85 +1006,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$migration002Done = migration_column_exists($pdo, 'blogs', 'scheduled_at');
-$migration003Done = migration_table_exists($pdo, 'booking_availability')
-    && migration_table_exists($pdo, 'booking_form_fields')
-    && migration_table_exists($pdo, 'bookings')
-    && migration_table_exists($pdo, 'booking_notification_emails');
-$migration004Done = migration_table_exists($pdo, 'whatsapp_flow_steps')
-    && migration_table_exists($pdo, 'whatsapp_leads');
-$migration005Done = migration_table_exists($pdo, 'case_studies');
-$migration006Done = migration_column_exists($pdo, 'pages', 'focus_keyword')
-    && migration_column_exists($pdo, 'blogs', 'focus_keyword')
-    && migration_column_exists($pdo, 'case_studies', 'focus_keyword');
-$migration007Done = migration_table_exists($pdo, 'case_study_services');
-$migration008Done = migration_table_exists($pdo, 'site_popup');
-$migration009Done = migration_column_exists($pdo, 'site_popup', 'trigger_delay');
-$stmt010 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug IN (?, ?, ?)');
-$stmt010->execute(['/custom-erp-solution', '/ecommerce-solutions', '/marketing-solutions']);
-$migration010Done = (int) $stmt010->fetchColumn() === 3;
-// The 7th page started as /platform-rd (migration 011) and gets renamed
-// to /platform-inventory by migration 012 — either slug counts as "the
-// 7th page exists" so this check stays accurate before and after 012 runs.
-$stmt011a = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug IN (?, ?, ?, ?, ?, ?)');
-$stmt011a->execute(['/platform-management', '/platform-sales', '/platform-marketing', '/platform-operations', '/platform-finance', '/platform-hr']);
-$stmt011b = $pdo->query("SELECT COUNT(*) FROM pages WHERE slug IN ('/platform-rd', '/platform-inventory')");
-$migration011Done = (int) $stmt011a->fetchColumn() === 6 && (int) $stmt011b->fetchColumn() >= 1;
-$stmt012 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug = ?');
-$stmt012->execute(['/platform-inventory']);
-$migration012Done = (int) $stmt012->fetchColumn() >= 1;
-$stmt013 = $pdo->query("SELECT COUNT(*) FROM pages WHERE slug LIKE '/industry-%'");
-$migration013Done = (int) $stmt013->fetchColumn() >= 20;
-$migration014Done = migration_table_exists($pdo, 'site_sidebar');
-$stmt015 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug = ?');
-$stmt015->execute(['/home-2']);
-$migration015Done = (int) $stmt015->fetchColumn() >= 1;
-$migration016Done = migration_column_exists($pdo, 'pages', 'status')
-    && migration_column_exists($pdo, 'pages', 'show_in_menu');
-$stmt017 = $pdo->query(
-    "SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_popup' AND COLUMN_NAME = 'image'"
-);
-$migration017Done = strtolower((string) $stmt017->fetchColumn()) === 'text';
-$migration018Done = migration_table_exists($pdo, 'analyze_reports');
-$stmt019 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug = ?');
-$stmt019->execute(['/analyze']);
-$migration019Done = (int) $stmt019->fetchColumn() >= 1;
-$stmt020 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug = ?');
-$stmt020->execute(['/ulagai']);
-$migration020Done = (int) $stmt020->fetchColumn() >= 1;
-$stmt021 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug = ?');
-$stmt021->execute(['/crm-solution']);
-$migration021Done = (int) $stmt021->fetchColumn() >= 1;
-$stmt022 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug = ?');
-$stmt022->execute(['/home-5']);
-$migration022Done = (int) $stmt022->fetchColumn() >= 1;
-$stmt023 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug = ?');
-$stmt023->execute(['/final-home']);
-$migration023Done = (int) $stmt023->fetchColumn() >= 1;
-$stmt024 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug = ?');
-$stmt024->execute(['/home-7']);
-$migration024Done = (int) $stmt024->fetchColumn() >= 1;
-$stmt025 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug = ?');
-$stmt025->execute(['/home-8']);
-$migration025Done = (int) $stmt025->fetchColumn() >= 1;
-$stmt026 = $pdo->prepare('SELECT COUNT(*) FROM pages WHERE slug = ?');
-$stmt026->execute(['/home-9']);
-$migration026Done = (int) $stmt026->fetchColumn() >= 1;
-$migration027Done = migration_table_exists($pdo, 'page_content');
-$migration028Done = migration_table_exists($pdo, 'page_content_versions');
-$migration029Done = migration_table_exists($pdo, 'popups');
-$migration030Done = migration_table_exists($pdo, 'lead_sources');
-$migration031Done = migration_table_exists($pdo, 'seo_redirects')
-    && migration_table_exists($pdo, 'seo_404_log')
-    && migration_table_exists($pdo, 'seo_schemas');
-$migration032Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'home10'")->fetchColumn() >= 1;
-$migration033Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template IN ('privacy-policy', 'refund-policy', 'terms-and-conditions')")->fetchColumn() >= 3;
-$migration034Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'business-systems'")->fetchColumn() >= 1;
-$migration035Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'digital-commerce'")->fetchColumn() >= 1;
-$migration036Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'ai-automation'")->fetchColumn() >= 1;
-$migration037Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'marketing-growth'")->fetchColumn() >= 1;
-$migration038Done = (int) $pdo->query("SELECT COUNT(*) FROM pages WHERE template = 'eight-week-program'")->fetchColumn() >= 1;
-$migration040Done = migration_table_exists($pdo, 'insight_log');
+$migrationStatus = migration_statuses($pdo);
+$migrationBadge = function (string $name) use ($migrationStatus): string {
+    [$class, $label, $note] = [
+        'applied' => ['badge-published', 'Applied', ''],
+        'pending' => ['badge-draft', 'Pending', ''],
+        'retired' => ['', 'Not needed', ' <span class="t-sub">Its page was removed from the site. Running this would publish the old page again.</span>'],
+    ][$migrationStatus[$name]];
+    return '<p style="margin-bottom:1rem"><span class="badge ' . $class . '">' . $label . '</span>' . $note . '</p>';
+};
 
 $pageTitle = 'Run Migrations';
 $pageSub = 'One-time database updates for new features.';
@@ -1073,12 +1024,15 @@ include __DIR__ . '/includes/header.php';
 
 <?php if ($error): ?><div class="alert alert-error"><?= h($error) ?></div><?php endif; ?>
 <?php foreach ($log as $l): ?><div class="alert alert-success"><?= h($l) ?></div><?php endforeach; ?>
+<?php if (in_array('pending', $migrationStatus, true)): ?>
+<div class="access-note" style="margin-bottom:1rem">Take a database backup before running anything: Hostinger hPanel → Databases → phpMyAdmin → Export. Waiting to run: <b><?= h(implode(', ', array_keys($migrationStatus, 'pending', true))) ?></b>.</div>
+<?php endif; ?>
 
 <div class="card">
   <div class="card-title">002 — Blog image alt text &amp; scheduling</div>
   <div class="card-desc">Adds featured_image_alt and scheduled_at columns to the blogs table.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration002Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration002Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration002Done): ?>
+  <?= $migrationBadge('002') ?>
+  <?php if ($migrationStatus['002'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="002">
@@ -1090,8 +1044,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">003 — Consultation booking system</div>
   <div class="card-desc">Creates booking_availability, booking_notification_emails, booking_form_fields, and bookings tables.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration003Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration003Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration003Done): ?>
+  <?= $migrationBadge('003') ?>
+  <?php if ($migrationStatus['003'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="003">
@@ -1103,8 +1057,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">004 — WhatsApp lead-capture chat widget</div>
   <div class="card-desc">Creates whatsapp_flow_steps and whatsapp_leads tables, and seeds the first question.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration004Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration004Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration004Done): ?>
+  <?= $migrationBadge('004') ?>
+  <?php if ($migrationStatus['004'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="004">
@@ -1116,8 +1070,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">005 — Case Studies module</div>
   <div class="card-desc">Creates the case_studies table and extends user_access to support per-user Case Studies module permissions.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration005Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration005Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration005Done): ?>
+  <?= $migrationBadge('005') ?>
+  <?php if ($migrationStatus['005'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="005">
@@ -1129,8 +1083,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">006 — SEO fields for Pages, Blogs &amp; Case Studies</div>
   <div class="card-desc">Adds focus keyword, canonical URL, robots meta, and Open Graph/Twitter fields to pages, blogs, and case_studies — powers the new SEO panel in each edit form.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration006Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration006Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration006Done): ?>
+  <?= $migrationBadge('006') ?>
+  <?php if ($migrationStatus['006'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="006">
@@ -1142,8 +1096,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">007 — Manageable Case Study services list</div>
   <div class="card-desc">Creates case_study_services (seeded with the existing 3) so the Departments/Services checklist can grow from the Case Study edit screen instead of being a fixed list.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration007Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration007Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration007Done): ?>
+  <?= $migrationBadge('007') ?>
+  <?php if ($migrationStatus['007'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="007">
@@ -1155,8 +1109,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">008 — Site-wide consultation popup</div>
   <div class="card-desc">Creates site_popup (disabled by default) — the admin-managed popup shown when a visitor opens the site.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration008Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration008Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration008Done): ?>
+  <?= $migrationBadge('008') ?>
+  <?php if ($migrationStatus['008'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="008">
@@ -1168,8 +1122,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">009 — Popup trigger controls</div>
   <div class="card-desc">Adds the "when should it appear" checkboxes (3-second delay, every new page, every refresh, 4th section scroll) to the popup settings.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration009Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration009Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration009Done): ?>
+  <?= $migrationBadge('009') ?>
+  <?php if ($migrationStatus['009'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="009">
@@ -1181,8 +1135,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">010 — Service landing pages</div>
   <div class="card-desc">Adds Custom ERP Solution, Ecommerce Solutions, and Marketing Solutions as real pages (/custom-erp-solution, /ecommerce-solutions, /marketing-solutions), editable from Admin → Pages like Home and About Us.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration010Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration010Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration010Done): ?>
+  <?= $migrationBadge('010') ?>
+  <?php if ($migrationStatus['010'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="010">
@@ -1194,8 +1148,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">011 — Platform module pages</div>
   <div class="card-desc">Adds the 7 Platform module pages (Management, Sales, Marketing, Operations, Finance, HR, R&amp;D) shown in the new Platform mega menu.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration011Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration011Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration011Done): ?>
+  <?= $migrationBadge('011') ?>
+  <?php if ($migrationStatus['011'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="011">
@@ -1207,8 +1161,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">012 — Rename R&amp;D module to Inventory Management</div>
   <div class="card-desc">Renames the /platform-rd page to /platform-inventory (in place if it already exists, or creates it fresh otherwise).</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration012Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration012Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration012Done): ?>
+  <?= $migrationBadge('012') ?>
+  <?php if ($migrationStatus['012'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="012">
@@ -1220,8 +1174,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">013 — Industry pages</div>
   <div class="card-desc">Adds all 20 Industry pages shown in the homepage's Industries section, editable from Admin → Pages like Home and About Us.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration013Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration013Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration013Done): ?>
+  <?= $migrationBadge('013') ?>
+  <?php if ($migrationStatus['013'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="013">
@@ -1233,8 +1187,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">014 — Admin-manageable sidebar (Text/Image/CTA)</div>
   <div class="card-desc">Creates site_sidebar, so the CTA block in the blog/case study sidebar (below Recent Posts) is editable from Admin → Sidebar instead of hardcoded.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration014Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration014Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration014Done): ?>
+  <?= $migrationBadge('014') ?>
+  <?php if ($migrationStatus['014'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="014">
@@ -1246,8 +1200,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">015 — Home 2.0 page</div>
   <div class="card-desc">Adds a second homepage variant at /home-2 (same content, different card-based SaaS-style UI), editable from Admin → Pages and linked from the main nav.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration015Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration015Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration015Done): ?>
+  <?= $migrationBadge('015') ?>
+  <?php if ($migrationStatus['015'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="015">
@@ -1259,8 +1213,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">016 — Draft status &amp; menu visibility for Pages</div>
   <div class="card-desc">Adds a Draft/Published status and a "Show in Menu" toggle to every page in Admin → Pages. Draft pages 404 for visitors and drop out of the sitemap; unchecking "Show in Menu" removes Home, Home 2.0, or About Us from the main nav.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration016Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration016Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration016Done): ?>
+  <?= $migrationBadge('016') ?>
+  <?php if ($migrationStatus['016'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="016">
@@ -1272,8 +1226,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">017 — Consultation popup: real content &amp; image</div>
   <div class="card-desc">Widens site_popup.image to support a built-in graphic (no upload needed), and replaces the popup's title, description, points, and image with real Drawlead content. The content replacement only ever applies once — safe to re-run later (including via "Run All Pending Migrations" for a future migration) without overwriting anything you edit in Admin → Popup afterward.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration017Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration017Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration017Done): ?>
+  <?= $migrationBadge('017') ?>
+  <?php if ($migrationStatus['017'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="017">
@@ -1285,8 +1239,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">018 — Drawlead Analyze</div>
   <div class="card-desc">Creates analyze_reports, so the new /analyze tool (URL in, CRO scorecard + rebuilt page out) can save shareable results.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration018Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration018Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration018Done): ?>
+  <?= $migrationBadge('018') ?>
+  <?php if ($migrationStatus['018'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="018">
@@ -1298,8 +1252,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">019 — Analyze page in Admin → Pages</div>
   <div class="card-desc">Adds Analyze as a real page row (/analyze), so it shows up in Admin → Pages with its own Draft/Published toggle, meta title/description, and Show in Menu checkbox — same as Home, Home 2.0, and About Us.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration019Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration019Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration019Done): ?>
+  <?= $migrationBadge('019') ?>
+  <?php if ($migrationStatus['019'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="019">
@@ -1311,8 +1265,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">020 — Ulagai page</div>
   <div class="card-desc">Adds Ulagai as a real page (/ulagai) — a dark/violet ecommerce-agency-style landing hero, editable Draft/Published like any other page in Admin → Pages.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration020Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration020Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration020Done): ?>
+  <?= $migrationBadge('020') ?>
+  <?php if ($migrationStatus['020'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="020">
@@ -1324,8 +1278,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">021 — CRM Solution page</div>
   <div class="card-desc">Adds CRM as a real page (/crm-solution) and "CRM" as a Departments/Service tag, so case studies can be tagged with it and show up on the new page's Case Studies section.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration021Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration021Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration021Done): ?>
+  <?= $migrationBadge('021') ?>
+  <?php if ($migrationStatus['021'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="021">
@@ -1337,8 +1291,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">022 — Home 5 page</div>
   <div class="card-desc">Adds Home 5 as a real page (/home-5), rendered by templates/home5-body.php and shown in the main nav next to About Us. Editable Draft/Published, meta title/description, and Show in Menu from Admin → Pages like Home, Home 2.0, and About Us.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration022Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration022Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration022Done): ?>
+  <?= $migrationBadge('022') ?>
+  <?php if ($migrationStatus['022'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="022">
@@ -1350,8 +1304,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">023 — Final Home page</div>
   <div class="card-desc">Adds Final Home as a real page (/final-home), rendered by templates/final_home-body.php and shown in the main nav next to Home 5. Editable Draft/Published, meta title/description, and Show in Menu from Admin → Pages like Home, Home 2.0, and About Us.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration023Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration023Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration023Done): ?>
+  <?= $migrationBadge('023') ?>
+  <?php if ($migrationStatus['023'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="023">
@@ -1363,8 +1317,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">024 — Home 7 page</div>
   <div class="card-desc">Adds Home 7 as a real page (/home-7), rendered by templates/home7-body.php with its own stylesheet (/assets/home7.css) and animation libraries. Editable Draft/Published, meta title/description, and Show in Menu from Admin → Pages like Home, Home 2.0, and About Us.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration024Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration024Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration024Done): ?>
+  <?= $migrationBadge('024') ?>
+  <?php if ($migrationStatus['024'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="024">
@@ -1376,8 +1330,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">025 — Home 8 page (dark theme)</div>
   <div class="card-desc">Adds Home 8 as a real page (/home-8), rendered by templates/home8-body.php — Home 7's page in a dark theme. It loads /assets/home7.css for layout and animation and /assets/home8.css for colour. /home-7 is not affected. Starts hidden from the nav; tick "Show in Menu" in Admin → Pages to add the link.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration025Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration025Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration025Done): ?>
+  <?= $migrationBadge('025') ?>
+  <?php if ($migrationStatus['025'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="025">
@@ -1389,8 +1343,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">026 — Home 9 page</div>
   <div class="card-desc">Adds Home 9 as a real page (/home-9), rendered by templates/home9-body.php — Home 8's sections in a new order, with a placeholder Testimonials section and a second CTA. It loads Home 8's stylesheets plus /assets/home9.css. /home-8 is not affected. Shows "Home Nine" in the nav; untick "Show in Menu" in Admin → Pages to hide it.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration026Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration026Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration026Done): ?>
+  <?= $migrationBadge('026') ?>
+  <?php if ($migrationStatus['026'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="026">
@@ -1402,8 +1356,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">027 — Section-wise page content editing</div>
   <div class="card-desc">Creates page_content, which stores the text and image edits made in Admin → Pages → Edit → Page Content. Pages render exactly as before until something is edited there.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration027Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration027Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration027Done): ?>
+  <?= $migrationBadge('027') ?>
+  <?php if ($migrationStatus['027'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="027">
@@ -1415,8 +1369,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">028 — Page Content version history</div>
   <div class="card-desc">Creates page_content_versions: every Publish and Restore in Admin → Pages → Edit → Page Content saves a snapshot with who, when and what changed, so earlier versions can be previewed and restored from the editor's History. Needs migration 027.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration028Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration028Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration028Done): ?>
+  <?= $migrationBadge('028') ?>
+  <?php if ($migrationStatus['028'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="028">
@@ -1428,8 +1382,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">029 — Multiple popups with layouts and page selection</div>
   <div class="card-desc">Creates popups, so Admin → Popups can hold several popups, each with one of three layouts (Split, Centered, Corner slide-in) and its own list of pages. Your current popup is copied in as the first one, set to show on all pages, so the live site doesn't change until you edit it.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration029Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration029Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration029Done): ?>
+  <?= $migrationBadge('029') ?>
+  <?php if ($migrationStatus['029'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="029">
@@ -1441,8 +1395,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">030 — Lead Source tracking</div>
   <div class="card-desc">Creates lead_sources, which records where every calendar booking and WhatsApp lead came from (Google, Facebook, an ad campaign, direct…), the page it was sent from and what opened the form. Shown in Admin → Lead Source. Leads saved before this runs show as "Not recorded".</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration030Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration030Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration030Done): ?>
+  <?= $migrationBadge('030') ?>
+  <?php if ($migrationStatus['030'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="030">
@@ -1454,8 +1408,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">031 — SEO module: redirects, 404 log &amp; custom schema</div>
   <div class="card-desc">Creates seo_redirects, seo_404_log and seo_schemas for Admin → SEO → Redirects, 404 Logs and Schema. Only adds tables — nothing on the live site changes until you add a redirect or schema block. Missing URLs start being logged as soon as it runs.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration031Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration031Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration031Done): ?>
+  <?= $migrationBadge('031') ?>
+  <?php if ($migrationStatus['031'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="031">
@@ -1467,8 +1421,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">032 — Home 10 page, set as the homepage</div>
   <div class="card-desc">Adds Home 10 (templates/home10-body.php, /assets/home10.css) and puts it at / as the live homepage, keeping the current homepage's SEO settings, editors and popups. The current homepage moves to /home-previous as a draft; to go back, give Home 10 another URL in Admin → Pages, then set the old page's URL to / and publish it. Its Testimonials section is placeholder text, so it starts hidden: fill it in and show it from Page Content. Needs migration 027.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration032Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration032Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration032Done): ?>
+  <?= $migrationBadge('032') ?>
+  <?php if ($migrationStatus['032'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="032">
@@ -1480,8 +1434,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">033 — Privacy, Refund and Terms pages</div>
   <div class="card-desc">Adds Privacy Policy (/privacy-policy), Refund Policy (/refund-policy) and Terms &amp; Conditions (/terms-and-conditions), published and linked from every footer. Their wording lives in templates/privacy-policy-body.php, refund-policy-body.php and terms-and-conditions-body.php, and every clause can be edited in Admin → Pages → Page Content. The URLs match the old WordPress site's, so old links keep working.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration033Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration033Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration033Done): ?>
+  <?= $migrationBadge('033') ?>
+  <?php if ($migrationStatus['033'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="033">
@@ -1493,8 +1447,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">034 — Business Systems landing page</div>
   <div class="card-desc">Adds the Business Systems landing page at /business-systems, published but not in the menu (add it from Admin → Menu when ready). Its layout lives in templates/business-systems-body.php with /assets/bizsys.css and bizsys.js, and every heading, paragraph and button can be edited in Admin → Pages → Page Content.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration034Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration034Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration034Done): ?>
+  <?= $migrationBadge('034') ?>
+  <?php if ($migrationStatus['034'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="034">
@@ -1506,8 +1460,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">035 — Digital Commerce landing page</div>
   <div class="card-desc">Adds the Digital Commerce landing page at /digital-commerce, published but not in the menu (add it from Admin → Menu when ready). Its layout lives in templates/digital-commerce-body.php with /assets/dcom.css and dcom.js, and every heading, paragraph and button can be edited in Admin → Pages → Page Content.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration035Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration035Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration035Done): ?>
+  <?= $migrationBadge('035') ?>
+  <?php if ($migrationStatus['035'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="035">
@@ -1519,8 +1473,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">036 — AI &amp; Automation landing page</div>
   <div class="card-desc">Adds the AI &amp; Automation landing page at /ai-automation, published but not in the menu (add it from Admin → Menu when ready). Its layout lives in templates/ai-automation-body.php with /assets/aiauto.css and aiauto.js, and every heading, paragraph and button can be edited in Admin → Pages → Page Content.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration036Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration036Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration036Done): ?>
+  <?= $migrationBadge('036') ?>
+  <?php if ($migrationStatus['036'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="036">
@@ -1532,8 +1486,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">037 — Marketing &amp; Growth landing page</div>
   <div class="card-desc">Adds the Marketing &amp; Growth landing page at /marketing-growth, published but not in the menu (add it from Admin → Menu when ready). Its layout lives in templates/marketing-growth-body.php with /assets/mgrowth.css and mgrowth.js, and every heading, paragraph and button can be edited in Admin → Pages → Page Content.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration037Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration037Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration037Done): ?>
+  <?= $migrationBadge('037') ?>
+  <?php if ($migrationStatus['037'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="037">
@@ -1545,8 +1499,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">038 — 8-Week Implementation Program page</div>
   <div class="card-desc">Adds the 8-Week Business Implementation Program page at /8-week-program, published but not in the menu (add it from Admin → Menu when ready). Its layout lives in templates/eight-week-program-body.php with /assets/ewk.css and ewk.js, and every heading, paragraph and button can be edited in Admin → Pages → Page Content.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration038Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration038Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration038Done): ?>
+  <?= $migrationBadge('038') ?>
+  <?php if ($migrationStatus['038'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="038">
@@ -1558,8 +1512,8 @@ include __DIR__ . '/includes/header.php';
 <div class="card">
   <div class="card-title">040 — Insights</div>
   <div class="card-desc">Creates the tables for Admin → Insights, its API and the public /insights pages, and adds an Insights link next to Blog in the header menu and the footer. Only adds tables: the blog and every other page stay as they are.</div>
-  <p style="margin-bottom:1rem"><span class="badge <?= $migration040Done ? 'badge-published' : 'badge-draft' ?>"><?= $migration040Done ? 'Applied' : 'Pending' ?></span></p>
-  <?php if (!$migration040Done): ?>
+  <?= $migrationBadge('040') ?>
+  <?php if ($migrationStatus['040'] === 'pending'): ?>
   <form method="post">
     <?= csrf_field() ?>
     <input type="hidden" name="run" value="040">
@@ -1568,7 +1522,20 @@ include __DIR__ . '/includes/header.php';
   <?php endif; ?>
 </div>
 
-<?php if (!$migration040Done || !$migration038Done || !$migration037Done || !$migration036Done || !$migration035Done || !$migration034Done || !$migration033Done || !$migration032Done ||!$migration031Done || !$migration002Done ||!$migration003Done || !$migration004Done || !$migration005Done || !$migration006Done || !$migration007Done || !$migration008Done || !$migration009Done || !$migration010Done || !$migration011Done || !$migration012Done || !$migration013Done || !$migration014Done || !$migration015Done || !$migration016Done || !$migration017Done || !$migration018Done || !$migration019Done || !$migration020Done || !$migration021Done || !$migration022Done || !$migration023Done || !$migration024Done || !$migration025Done || !$migration026Done || !$migration027Done || !$migration028Done || !$migration029Done || !$migration030Done): ?>
+<div class="card">
+  <div class="card-title">041 — Cancelled bookings free their slot</div>
+  <div class="card-desc">After a booking is cancelled the calendar shows that time again, but the database still refuses it, so visitors see “just booked by someone else”. This lets a cancelled time be booked again. Two confirmed bookings at the same time stay impossible, and no booking is changed or removed.</div>
+  <?= $migrationBadge('041') ?>
+  <?php if ($migrationStatus['041'] === 'pending'): ?>
+  <form method="post">
+    <?= csrf_field() ?>
+    <input type="hidden" name="run" value="041">
+    <button type="submit" class="btn btn-primary">Run Migration 041</button>
+  </form>
+  <?php endif; ?>
+</div>
+
+<?php if (in_array('pending', $migrationStatus, true)): ?>
 <div class="card">
   <form method="post">
     <?= csrf_field() ?>
@@ -1577,7 +1544,7 @@ include __DIR__ . '/includes/header.php';
   </form>
 </div>
 <?php else: ?>
-<div class="access-note">Everything is up to date. This page is safe to leave here — re-running an applied migration is a no-op.</div>
+<div class="access-note">Everything is up to date. This page is safe to leave here — it only ever runs what is pending.</div>
 <?php endif; ?>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

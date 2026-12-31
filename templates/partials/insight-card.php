@@ -1,7 +1,7 @@
 <?php
-/** One insight as a card. @var array $inCard  @var int $i its place in the grid */
+/** One insight as a card. @var array $inCard  @var int $i its place in the grid  @var bool $inFirstScreen the grid starts near the top, so its first cover loads at once */
 $inIsDemo = $inCard['type'] === 'demo';
-$inCover = insight_cover_tag($pdo, $inCard, '(max-width:600px) 92vw, (max-width:900px) 46vw, 390px', false);
+$inCover = insight_cover_tag($pdo, $inCard, '(max-width:600px) 92vw, (max-width:900px) 46vw, 390px', $i === 0 && !empty($inFirstScreen));
 ?>
       <a class="journal-card" href="/insights/<?= h($inCard['slug']) ?>" lang="<?= h($inCard['language']) ?>">
         <div class="journal-card__image">

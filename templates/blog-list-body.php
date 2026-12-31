@@ -41,7 +41,7 @@ $posts = $posts ?? [];
         <?php foreach ($posts as $post): $catLabel = blog_category_label($post['category'] ?? ''); ?>
         <a class="journal-card" href="/blog/<?= h($post['slug']) ?>" data-category="<?= h($catLabel !== '' ? $post['category'] : '') ?>"<?= $inTab($post) ? '' : ' hidden' ?>>
           <div class="journal-card__image">
-            <?php if (!empty($post['featured_image'])): ?><img src="<?= h(UPLOAD_URL . $post['featured_image']) ?>" alt="<?= h($post['featured_image_alt'] ?: $post['title']) ?>" loading="lazy">
+            <?php if (!empty($post['featured_image'])): ?><img <?= upload_img_attrs($post['featured_image'], '(max-width:600px) 92vw, (max-width:900px) 46vw, 390px') ?> alt="<?= h($post['featured_image_alt'] ?: $post['title']) ?>" loading="lazy">
             <?php else: ?><div class="journal-image-placeholder"><span>Drawlead Journal</span></div><?php endif; ?>
           </div>
           <div class="journal-card__body"><div class="journal-meta"><span><?= h(date('M j, Y', strtotime($post['created_at']))) ?></span><?php if ($catLabel !== ''): ?><span class="journal-meta__dot" aria-hidden="true"></span><span><?= h($catLabel) ?></span><?php endif; ?></div><h3><?= h($post['title']) ?></h3><p><?= h($post['excerpt']) ?></p><span class="journal-read">Read the article <span aria-hidden="true">↗</span></span></div>

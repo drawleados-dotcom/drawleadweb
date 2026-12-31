@@ -66,7 +66,7 @@ $jpArrow = '<svg class="ic h10-btn__arr" viewBox="0 0 24 24" fill="none" stroke=
     <h1><?= h($post['title']) ?></h1>
     <div class="journal-post-meta"><?= h(date('F j, Y', strtotime($post['created_at']))) ?> &nbsp;·&nbsp; <?php if (!empty($post['author_name'])): ?>By <?= h($post['author_name']) ?><?php else: ?>Drawlead team<?php endif; ?> &nbsp;·&nbsp; <?= $jpMinutes ?> min read</div>
     <?php if (!empty($post['featured_image'])): ?>
-    <div class="journal-post-image"><img src="<?= h(UPLOAD_URL . $post['featured_image']) ?>" alt="<?= h($post['featured_image_alt'] ?: $post['title']) ?>"></div>
+    <div class="journal-post-image"><img <?= upload_img_attrs($post['featured_image'], '(max-width:1100px) 92vw, 1100px') ?> fetchpriority="high" alt="<?= h($post['featured_image_alt'] ?: $post['title']) ?>"></div>
     <?php endif; ?>
   </div>
 </section>
@@ -122,7 +122,7 @@ $jpArrow = '<svg class="ic h10-btn__arr" viewBox="0 0 24 24" fill="none" stroke=
       <?php foreach ($jpMore as $rp): ?>
       <a class="journal-card" href="/blog/<?= h($rp['slug']) ?>">
         <div class="journal-card__image">
-          <?php if (!empty($rp['featured_image'])): ?><img src="<?= h(UPLOAD_URL . $rp['featured_image']) ?>" alt="<?= h(($rp['featured_image_alt'] ?? '') ?: $rp['title']) ?>" loading="lazy">
+          <?php if (!empty($rp['featured_image'])): ?><img <?= upload_img_attrs($rp['featured_image'], '(max-width:600px) 92vw, (max-width:900px) 46vw, 390px') ?> alt="<?= h(($rp['featured_image_alt'] ?? '') ?: $rp['title']) ?>" loading="lazy">
           <?php else: ?><div class="journal-image-placeholder"><span>Drawlead Journal</span></div><?php endif; ?>
         </div>
         <div class="journal-card__body"><?php if (!empty($rp['created_at'])): ?><div class="journal-meta"><span><?= h(date('M j, Y', strtotime($rp['created_at']))) ?></span></div><?php endif; ?><h3><?= h($rp['title']) ?></h3><?php if (!empty($rp['excerpt'])): ?><p><?= h($rp['excerpt']) ?></p><?php endif; ?><span class="journal-read">Read the article <span aria-hidden="true">↗</span></span></div>

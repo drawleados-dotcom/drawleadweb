@@ -147,9 +147,9 @@ $abSteps = [
     <div class="aiflow" data-aiflow>
       <div class="aiflow__fig">
         <div class="aiflow__stage reveal">
-          <?= $abImg('ai-before.webp', 'Five people on separate islands, each holding their own AI tool, with cables that connect to nothing', 1500, 1200) ?>
+          <?= $abImg('ai-before.webp', 'Five people on separate islands, each holding their own AI tool, with cables that connect to nothing', 1500, 1200, 'loading="lazy" srcset="' . asset_url('/assets/about/ai-before-800.webp') . ' 800w, ' . asset_url('/assets/about/ai-before.webp') . ' 1500w" sizes="(max-width:900px) 92vw, 720px"') ?>
 
-          <?= $abImg('ai-after.webp', 'The same five people with green bridges joining every island to one shared hub', 1500, 1200, 'loading="lazy" class="aiflow__after"') ?>
+          <?= $abImg('ai-after.webp', 'The same five people with green bridges joining every island to one shared hub', 1500, 1200, 'loading="lazy" class="aiflow__after" srcset="' . asset_url('/assets/about/ai-after-800.webp') . ' 800w, ' . asset_url('/assets/about/ai-after.webp') . ' 1500w" sizes="(max-width:900px) 92vw, 720px"') ?>
 
         </div>
       </div>
@@ -162,7 +162,7 @@ $abSteps = [
 <?php endforeach; ?>
           </ul>
         </div>
-        <?= $abImg('ai-after.webp', 'The same five people with green bridges joining every island to one shared hub', 1500, 1200, 'loading="lazy" class="aiflow__m"') ?>
+        <?= $abImg('ai-after.webp', 'The same five people with green bridges joining every island to one shared hub', 1500, 1200, 'loading="lazy" class="aiflow__m" srcset="' . asset_url('/assets/about/ai-after-800.webp') . ' 800w, ' . asset_url('/assets/about/ai-after.webp') . ' 1500w" sizes="(max-width:900px) 92vw, 720px"') ?>
 
         <div class="belief reveal" data-belief>
           <h3 class="kick">Our belief</h3>

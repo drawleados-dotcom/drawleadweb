@@ -15,13 +15,7 @@
      04 journey · sticky week navigator  09 faq · accordion + call card
      05 connected · departments on a bus 10 close · light band (home10.css)
    ========================================================================== */
-/* Stand-ins shown until Inter and Montserrat arrive: Arial (Liberation Sans on
-   Linux) scaled to their widths, so the hero text keeps its line breaks and the
-   page does not jump when the real fonts swap in. */
-@font-face{font-family:'Inter Standin';font-weight:300 500;src:local('Arial'),local('ArialMT'),local('Liberation Sans');size-adjust:107.4%;ascent-override:90.2%;descent-override:22.5%;line-gap-override:0%}
-@font-face{font-family:'Inter Standin';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:101.2%;ascent-override:95.7%;descent-override:23.9%;line-gap-override:0%}
-@font-face{font-family:'Montserrat Standin';font-weight:300 700;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:109.3%;ascent-override:88.6%;descent-override:23%;line-gap-override:0%}
-@font-face{font-family:'Montserrat Standin';font-weight:800 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:111.9%;ascent-override:86.5%;descent-override:22.4%;line-gap-override:0%}
+/* The Standin fonts are in templates/layout-start.php */
 .ew{--f-body:'Inter','Inter Standin',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--f-head:'Montserrat','Montserrat Standin','Inter',ui-sans-serif,system-ui,sans-serif}
 /* palette.css names the fonts on bare headings and paragraphs; same weight here, later */
 :where(.ew) :is(h1,h2,h3,h4,h5,h6){font-family:var(--f-head)}

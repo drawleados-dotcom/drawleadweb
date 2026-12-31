@@ -53,6 +53,9 @@ if (is_string($siteFavicon) && $siteFavicon !== '') {
 // that use those characters. ₹ has its own tiny file per family: the last two
 // rules win for that one character, so a price no longer pulls in the 156 KB of
 // Latin Extended.
+// The Standins show until Inter and Montserrat arrive: Arial (Liberation Sans on
+// Linux) scaled to their widths, so text keeps its line breaks and the page does
+// not jump at the swap. A page uses them by naming them in its own CSS.
 ?>
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:300 900;font-display:swap;src:url(/assets/fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -61,6 +64,10 @@ if (is_string($siteFavicon) && $siteFavicon !== '') {
 @font-face{font-family:'Montserrat';font-style:normal;font-weight:300 900;font-display:swap;src:url(/assets/fonts/montserrat-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Inter';font-style:normal;font-weight:300 900;font-display:swap;src:url(/assets/fonts/inter-rupee.woff2) format('woff2');unicode-range:U+20B9}
 @font-face{font-family:'Montserrat';font-style:normal;font-weight:300 900;font-display:swap;src:url(/assets/fonts/montserrat-rupee.woff2) format('woff2');unicode-range:U+20B9}
+@font-face{font-family:'Inter Standin';font-weight:300 500;src:local('Arial'),local('ArialMT'),local('Liberation Sans');size-adjust:107.4%;ascent-override:90.2%;descent-override:22.5%;line-gap-override:0%}
+@font-face{font-family:'Inter Standin';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:101.2%;ascent-override:95.7%;descent-override:23.9%;line-gap-override:0%}
+@font-face{font-family:'Montserrat Standin';font-weight:300 700;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:109.3%;ascent-override:88.6%;descent-override:23%;line-gap-override:0%}
+@font-face{font-family:'Montserrat Standin';font-weight:800 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:111.9%;ascent-override:86.5%;descent-override:22.4%;line-gap-override:0%}
 </style>
 <?php
 // Fast start, for pages listed here: the CSS comes inside the HTML (css_tag)
@@ -68,7 +75,7 @@ if (is_string($siteFavicon) && $siteFavicon !== '') {
 // at the first tap, key or scroll, or after 4 s). Far from the server, as in
 // Google's PageSpeed test, those files otherwise arrive before the hero and
 // hold it back. Their queues exist from the start, so no event is lost.
-$fastStart = in_array($page['template'] ?? '', ['digital-commerce', 'ai-automation', 'marketing-growth', 'about-us', 'eight-week-program'], true);
+$fastStart = in_array($page['template'] ?? '', ['digital-commerce', 'ai-automation', 'marketing-growth', 'about-us', 'eight-week-program', 'business-systems'], true);
 if ($fastStart):
 ?>
 <script>
