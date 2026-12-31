@@ -1966,8 +1966,12 @@ footer{padding:2.75rem 3.5rem;display:grid;grid-template-columns:1.3fr 1fr 1fr;g
  .ah-blob{filter:blur(42px)}
 }
 
-/* Links added to text in Admin → Pages → Page Content. Doubled class: pages reset bare links. */
-a.pc-link.pc-link{color:inherit;text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.16em}
+/* Links added to text in Admin → Pages → Page Content. Doubled class: pages reset bare links.
+   Same look as links in blog articles: green, semi-bold, pale underline. The green follows the
+   text around the link: dark text gets the brand green, light text on a dark ground gets a
+   light green. Browsers without relative colours keep the colour of the text. */
+a.pc-link.pc-link{color:inherit;color:oklch(from currentColor clamp(.49,(l - .63)*1000,.94) .115 157);font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-decoration-thickness:max(1.5px,.06em);text-underline-offset:.18em;transition:text-decoration-color .2s}
+:is(h1,h2,h3,h4,h5,h6,b,strong) a.pc-link.pc-link{font-weight:inherit}
 /* headings that rise word by word (home10.js) wrap each word in a box of its own */
-a.pc-link.pc-link .tw__i{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.1em}
-a.pc-link.pc-link:hover{text-decoration-thickness:.13em}
+a.pc-link.pc-link .tw__i{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-decoration-thickness:.06em;text-underline-offset:.1em}
+a.pc-link.pc-link:hover,a.pc-link.pc-link:hover .tw__i{text-decoration-color:currentColor}
